@@ -1,0 +1,38 @@
+import type { Metadata, Viewport } from "next";
+import { Geist, Permanent_Marker } from "next/font/google";
+import TabBar from "@/components/TabBar";
+import ServiceWorker from "@/components/ServiceWorker";
+import "./globals.css";
+
+const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+
+// Marker handwriting for habit names and the month, like the whiteboard.
+const marker = Permanent_Marker({ variable: "--font-marker", weight: "400", subsets: ["latin"] });
+
+export const metadata: Metadata = {
+  title: "Loop · Planejamento mensal",
+  description: "Roda mensal de hábitos: verde fez, vermelho falhou.",
+  appleWebApp: { capable: true, title: "Loop", statusBarStyle: "default" },
+  icons: { icon: "/pwa-192.png", apple: "/apple-touch-icon.png" },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f4f2ec" },
+    { media: "(prefers-color-scheme: dark)", color: "#111317" },
+  ],
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="pt-BR" className={`${geistSans.variable} ${marker.variable} h-full antialiased`}>
+      <body className="min-h-full font-sans">
+        <div className="mx-auto w-full max-w-5xl px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-28">
+          {children}
+        </div>
+        <TabBar />
+        <ServiceWorker />
+      </body>
+    </html>
+  );
+}

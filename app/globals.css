@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+/* Colors of the paper board: white sheet, dark ink, marker green and red. */
+:root {
+  --paper: #f4f2ec;
+  --surface: #ffffff;
+  --ink: #1d2230;
+  --ink-soft: #5d6372;
+  --grid: #3a3f4b;
+  --done: #2f9e5a;
+  --fail: #e0475a;
+  --future: #e4e1d8;
+  --bar: #23272f;
+  --bar-ink: #ffffff;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #111317;
+    --surface: #1a1d23;
+    --ink: #eceff4;
+    --ink-soft: #9aa1ae;
+    --grid: #7d8494;
+    --done: #3bb36a;
+    --fail: #f0596b;
+    --future: #0c0e11;
+    --bar: #eceff4;
+    --bar-ink: #111317;
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-grid: var(--grid);
+  --color-done: var(--done);
+  --color-fail: var(--fail);
+  --color-future: var(--future);
+  --color-bar: var(--bar);
+  --color-bar-ink: var(--bar-ink);
+  --font-sans: var(--font-geist-sans);
+  --font-marker: var(--font-marker);
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Black title bars, like "OBSERVAÇÕES" and "METAS CHAVE" on the board. */
+.board-bar {
+  background: var(--bar);
+  color: var(--bar-ink);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  padding: 0.4rem 0.75rem;
+}
