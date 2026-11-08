@@ -23,5 +23,16 @@ services:
       target: prod
     network_mode: host
 
+  # Documentation (MkDocs + Material theme), also only in a container.
+  docs:
+    profiles: ["docs"]
+    image: squidfunk/mkdocs-material:9.6.14
+    user: "1000:1000"
+    network_mode: host
+    working_dir: /docs
+    volumes:
+      - ./:/docs
+    command: ["serve", "--dev-addr=0.0.0.0:${LOOP_DOCS_PORT:-8100}"]
+
 volumes:
   node_modules:

@@ -50,7 +50,7 @@ export default function HistoryScreen() {
                         <span className="h-2.5 overflow-hidden rounded-full bg-future">
                           <span className="block h-full rounded-full bg-done" style={{ width: percent(h.rate) }} />
                         </span>
-                        <span className="w-28 text-right tabular-nums text-ink-soft">
+                        <span className="w-32 whitespace-nowrap text-right tabular-nums text-ink-soft">
                           {percent(h.rate)}
                           {key === todayKey && h.streak > 1 && <span className="text-done"> · {h.streak} seguidos</span>}
                         </span>

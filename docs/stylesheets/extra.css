@@ -1,0 +1,19 @@
+/* Cores do quadro: tinta escura, verde e vermelho de pincel atômico. */
+:root {
+  --md-primary-fg-color: #23272f;
+  --md-primary-fg-color--light: #3a3f4b;
+  --md-primary-fg-color--dark: #15181d;
+  --md-accent-fg-color: #2f9e5a;
+}
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: #1a1d23;
+  --md-accent-fg-color: #3bb36a;
+  --md-default-bg-color: #111317;
+}
+.md-typeset .feito { color: #2f9e5a; font-weight: 700; }
+.md-typeset .falhou { color: #e0475a; font-weight: 700; }
+.md-typeset img.tela {
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 12px;
+  box-shadow: 0 4px 18px rgb(0 0 0 / 12%);
+}

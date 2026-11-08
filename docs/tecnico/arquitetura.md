@@ -1,0 +1,71 @@
+# Arquitetura
+
+## Rotas e telas
+
+Cada `app/**/page.tsx` é um **server component** mínimo que só define o `<title>` e renderiza uma tela.
+As telas (`components/*Screen.tsx`) são **client components** (`"use client"`), porque leem o `localStorage`.
+
+| Rota | Tela | Arquivo gerado no build |
+|---|---|---|
+| `/` | `TodayScreen` | `out/index.html` |
+| `/mes` | `MonthScreen` | `out/mes.html` |
+| `/historico` | `HistoryScreen` | `out/historico.html` |
+| `/ajustes` | `SettingsScreen` | `out/ajustes.html` |
+
+O `layout.tsx` carrega as fontes (Geist para o texto e Permanent Marker para a letra de pincel do quadro),
+a `TabBar` fixa embaixo e o componente que registra o service worker.
+
+## Fluxo de uma marcação
+
+```mermaid
+sequenceDiagram
+  actor U as Usuário
+  participant T as TodayScreen
+  participant St as store.ts
+  participant M as model.ts (reducer)
+  participant LS as localStorage
+  U->>T: toca em "Duolingo"
+  T->>St: dispatch({type: "cycleMark", key: "2026-11", habitId, day: 7})
+  St->>M: reducer(estadoAtual, ação)
+  M-->>St: novo estado (imutável)
+  St->>LS: setItem("loop:v1", JSON)
+  St-->>T: avisa os assinantes → re-render
+```
+
+## Primeira renderização (hidratação)
+
+O build roda no servidor, onde não existe `localStorage` nem "hoje". Por isso:
+
+1. O HTML estático sai com um **esqueleto** (`<Skeleton />`).
+2. No navegador, o React hidrata usando o *server snapshot* (`null`), igual ao HTML. Não há erro de hidratação.
+3. Logo em seguida o React lê o *client snapshot* (os dados reais) e renderiza a tela.
+
+Todas as telas seguem o mesmo padrão:
+
+```tsx
+const data = useData();      // AppData | null
+const todayIso = useToday(); // "2026-11-07" | ""
+if (!data || !todayIso) return <Skeleton />;
+```
+
+## Interação com a roda
+
+A roda tem um único `onClick` no `<svg>` (delegação de eventos). Cada célula carrega `data-habit` e `data-day`,
+e cada número de dia carrega só `data-day`:
+
+- clique numa célula → `onCell(habitId, day)`;
+- clique num número → `onDay(day)`;
+- dias depois de `elapsed` (futuros) são ignorados.
+
+A `MonthScreen` decide o que fazer com `onCell` pelo tipo de ponteiro, no momento do clique:
+
+```ts
+if (window.matchMedia("(pointer: fine)").matches) dispatch({ type: "cycleMark", ... }); // mouse
+else setOpenDay(day); // toque: as células internas têm ~9 px, então abre o DaySheet
+```
+
+## Estilo
+
+As cores do quadro são variáveis CSS em `app/globals.css` (`--done`, `--fail`, `--future`, `--bar`…), redefinidas
+para o modo escuro em `prefers-color-scheme: dark` e expostas ao Tailwind via `@theme inline`
+(`bg-done`, `text-fail`, `border-grid/25`…). A roda usa as mesmas variáveis direto no SVG (`fill="var(--done)"`).

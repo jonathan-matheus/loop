@@ -4,3 +4,6 @@ out
 .git
 Dockerfile
 compose.yaml
+docs
+site
+mkdocs.yml

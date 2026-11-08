@@ -1,0 +1,97 @@
+site_name: Loop · Documentação
+site_description: Roda mensal de hábitos. Guia do usuário e documentação técnica.
+site_author: Jonathan Matheus
+copyright: Loop · roda mensal de hábitos
+
+theme:
+  name: material
+  language: pt-BR
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Mudar para modo escuro
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Mudar para modo claro
+  font:
+    text: Inter
+    code: JetBrains Mono
+  icon:
+    logo: material/chart-donut
+  favicon: img/icone.png
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - navigation.indexes
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+
+extra_css:
+  - stylesheets/extra.css
+
+plugins:
+  - search:
+      lang: pt
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - footnotes
+  - def_list
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.keys
+  - pymdownx.mark
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+nav:
+  - Início: index.md
+  - Guia do usuário:
+      - usuario/index.md
+      - Primeiros passos: usuario/primeiros-passos.md
+      - Tela Hoje: usuario/hoje.md
+      - Tela Mês: usuario/mes.md
+      - Histórico: usuario/historico.md
+      - Ajustes e backup: usuario/ajustes.md
+      - Perguntas frequentes: usuario/faq.md
+  - Documentação técnica:
+      - tecnico/index.md
+      - Ambiente com Docker: tecnico/ambiente.md
+      - Arquitetura: tecnico/arquitetura.md
+      - Modelo de dados: tecnico/modelo-de-dados.md
+      - Estado e persistência: tecnico/estado.md
+      - Geometria da roda: tecnico/geometria.md
+      - Exportar imagem: tecnico/exportar-imagem.md
+      - PWA e modo offline: tecnico/pwa.md
+      - Build e publicação: tecnico/build-e-deploy.md
+      - Testes: tecnico/testes.md
+      - Decisões de projeto: tecnico/decisoes.md

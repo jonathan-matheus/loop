@@ -29,7 +29,9 @@ geometry (`lib/geometry.ts`); the PNG export reuses the same paths via `Path2D`.
 | Lint / build | `docker compose run --rm dev npm run lint` · `docker compose run --rm dev npm run build` |
 | Add a package | `docker compose run --rm dev npm install <package>` |
 | Production preview (nginx, PWA, offline) | `docker compose --profile prod up --build prod` → http://localhost:8080 |
-| Stop everything | `docker compose --profile prod down` |
+| Documentation (MkDocs, live) | `docker compose --profile docs up docs` → http://localhost:8100 |
+| Documentation (static build into `site/`) | `docker compose --profile docs run --rm docs build --strict` |
+| Stop everything | `docker compose --profile prod --profile docs down` |
 
 Notes:
 
@@ -40,6 +42,13 @@ Notes:
   The dev server listens on all interfaces, so you can open it from a phone on
   the same Wi-Fi (`http://<pc-ip>:3100`); installing the PWA needs HTTPS.
 
+## Documentation
+
+Full documentation (in Portuguese) lives in `docs/` and is built with MkDocs + Material:
+a **user guide** (install, daily use, history, backup, FAQ) and **technical docs**
+(Docker setup, architecture, data model, state, wheel geometry, PNG export, PWA,
+build/deploy, tests and design decisions).
+
 ## Project layout
 
 ```
@@ -47,6 +56,7 @@ app/          routes: / (today), /mes, /historico, /ajustes, manifest, icons
 components/   screens, HabitWheel (SVG), DaySheet, board panels
 lib/          types, dates, geometry, stats, reducer, store, PNG export
 public/sw.js  service worker (pre-caches pages and assets)
+docs/         MkDocs documentation (mkdocs.yml at the root)
 ```
 
 Inspired by a paper habit board shown in an Instagram reel.
