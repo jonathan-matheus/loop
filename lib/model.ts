@@ -1,4 +1,4 @@
-import { KEY_GOALS, MAX_HABITS, type AppData, type GoalStatus, type Mark, type MonthData } from "./types";
+import { MAX_GOALS, MAX_HABITS, type AppData, type GoalStatus, type Mark, type MonthData } from "./types";
 
 export const DEFAULT_MOTTO =
   "A disciplina não se importa como você se sente. A disciplina é fazer o que precisa ser feito, mesmo quando você não sente vontade de fazê-lo.";
@@ -7,8 +7,9 @@ export function emptyData(): AppData {
   return { version: 1, motto: DEFAULT_MOTTO, months: {} };
 }
 
-export function emptyGoals() {
-  return Array.from({ length: KEY_GOALS }, () => ({ text: "", status: "none" as GoalStatus }));
+/** A month starts with no key goals; they are added one by one. */
+export function emptyGoals(): MonthData["keyGoals"] {
+  return [];
 }
 
 /**
@@ -44,6 +45,8 @@ export type Action =
   | { type: "setNotes"; key: string; notes: string }
   | { type: "setGoalText"; key: string; index: number; text: string }
   | { type: "cycleGoal"; key: string; index: number }
+  | { type: "addGoal"; key: string }
+  | { type: "removeGoal"; key: string; index: number }
   | { type: "addHabit"; key: string; habitId: string; name: string }
   | { type: "renameHabit"; key: string; habitId: string; name: string }
   | { type: "moveHabit"; key: string; habitId: string; delta: -1 | 1 }
@@ -90,6 +93,14 @@ export function reducer(data: AppData, action: Action): AppData {
         ...m,
         keyGoals: m.keyGoals.map((g, i) => (i === action.index ? { ...g, status: NEXT_GOAL[g.status] } : g)),
       }));
+
+    case "addGoal":
+      return withMonth(data, action.key, (m) =>
+        m.keyGoals.length >= MAX_GOALS ? m : { ...m, keyGoals: [...m.keyGoals, { text: "", status: "none" }] },
+      );
+
+    case "removeGoal":
+      return withMonth(data, action.key, (m) => ({ ...m, keyGoals: m.keyGoals.filter((_, i) => i !== action.index) }));
 
     case "addHabit": {
       const name = action.name.trim();

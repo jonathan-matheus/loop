@@ -40,8 +40,10 @@ visualizar e corrigir dias passados.
 ### Roda de 270° com o hábito 1 por fora
 **Por quê:** fidelidade ao quadro de papel que inspirou o app; o quarto livre guarda os nomes dos hábitos.
 
-### Máximo de 8 hábitos e 5 metas chave
-**Por quê:** os mesmos limites do quadro; mais que isso não cabe legível na roda de um celular.
+### Máximo de 8 hábitos; metas chave livres (até 20)
+**Por quê:** 8 hábitos é o que cabe legível na roda de um celular. As metas ficam fora da roda, então a quantidade
+é livre (pedido de 13/12/2026, v0.6.0); o teto de 20 só protege o banco. As ações de meta usam o índice, o que é
+seguro porque o store envia o texto pendente antes de qualquer outra ação (a ordem se mantém).
 
 ### ✗ e vazio contam igual na porcentagem
 **Por quê:** a métrica é "quantos dias fiz". O ✗ é um registro para o próprio usuário, não um peso diferente na conta.

@@ -158,26 +158,55 @@ function drawMonthPanels(ctx: CanvasRenderingContext2D, data: AppData, key: stri
   const goalsW = W - 60 - goalsX;
   bar(ctx, goalsX, TOP, goalsW, "METAS CHAVE", sans);
   ctx.strokeRect(goalsX, TOP, goalsW, PANEL_H);
-  const cell = goalsW / month.keyGoals.length;
-  month.keyGoals.forEach((g, i) => {
-    const x = goalsX + i * cell;
-    if (i > 0) {
-      ctx.beginPath();
-      ctx.moveTo(x, TOP + 52);
-      ctx.lineTo(x, TOP + PANEL_H);
-      ctx.stroke();
-    }
+  drawGoalList(ctx, month.keyGoals, goalsX, goalsW, sans, marker);
+}
+
+/** One goal per line (✓, ✗ or — and the text); past 5, the last line says how many more. */
+function drawGoalList(
+  ctx: CanvasRenderingContext2D,
+  goals: { text: string; status: "none" | "done" | "fail" }[],
+  x: number,
+  w: number,
+  sans: string,
+  marker: string,
+) {
+  const list = goals.filter((g) => g.text.trim() || g.status !== "none");
+  ctx.textBaseline = "middle";
+  if (!list.length) {
     ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.font = `54px ${marker}`;
+    ctx.font = `500 16px ${sans}`;
+    ctx.fillStyle = C.soft;
+    ctx.fillText("Sem metas neste mês", x + w / 2, TOP + 52 + (PANEL_H - 52) / 2);
+    return;
+  }
+  const rowH = 26;
+  const fits = 5;
+  const shown = list.length > fits ? list.slice(0, fits - 1) : list;
+  shown.forEach((g, i) => {
+    const cy = TOP + 52 + 17 + i * rowH;
+    ctx.textAlign = "center";
+    ctx.font = `26px ${marker}`;
     ctx.fillStyle = g.status === "done" ? C.done : g.status === "fail" ? C.fail : C.soft;
-    ctx.fillText(g.status === "done" ? "✓" : g.status === "fail" ? "✗" : "—", x + cell / 2, TOP + 112);
-    if (g.text) {
-      ctx.font = `500 15px ${sans}`;
-      ctx.fillStyle = C.soft;
-      ctx.fillText(g.text.length > 9 ? `${g.text.slice(0, 8)}…` : g.text, x + cell / 2, TOP + 168);
-    }
+    ctx.fillText(g.status === "done" ? "✓" : g.status === "fail" ? "✗" : "—", x + 24, cy);
+    ctx.textAlign = "left";
+    ctx.font = `500 16px ${sans}`;
+    ctx.fillStyle = C.ink;
+    ctx.fillText(fit(ctx, g.text.trim(), w - 64), x + 46, cy);
   });
+  if (shown.length < list.length) {
+    ctx.textAlign = "left";
+    ctx.font = `600 15px ${sans}`;
+    ctx.fillStyle = C.soft;
+    ctx.fillText(`+ ${list.length - shown.length} metas`, x + 46, TOP + 52 + 17 + shown.length * rowH);
+  }
+}
+
+/** Cuts `text` with "…" so it fits in `max` pixels. */
+function fit(ctx: CanvasRenderingContext2D, text: string, max: number): string {
+  if (ctx.measureText(text).width <= max) return text;
+  let t = text;
+  while (t && ctx.measureText(`${t}…`).width > max) t = t.slice(0, -1);
+  return `${t.trimEnd()}…`;
 }
 
 /** Week: one panel with every habit (two columns of up to 4); totals in the title bar. */

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { daysInMonth } from "./dates";
-import { DEFAULT_MOTTO, emptyGoals, type Action } from "./model";
-import { KEY_GOALS, MAX_HABITS, type AppData } from "./types";
+import { DEFAULT_MOTTO, type Action } from "./model";
+import { MAX_GOALS, MAX_HABITS, type AppData } from "./types";
 
 /**
  * Every piece of data that crosses a boundary (backup file, API request,
@@ -33,6 +33,8 @@ const habitSchema = z.object({
   name: z.string().max(LIMITS.habitName),
 });
 
+const goalIndexSchema = z.number().int().min(0).max(MAX_GOALS - 1);
+
 const keyGoalSchema = z.object({
   text: z.string().max(LIMITS.goalText),
   status: goalStatusSchema,
@@ -43,7 +45,7 @@ const monthSchema = z
     habits: z.array(habitSchema).max(MAX_HABITS),
     marks: z.record(habitIdSchema, z.record(z.string().regex(/^\d{1,2}$/), markSchema)),
     notes: z.string().max(LIMITS.notes).default(""),
-    keyGoals: z.array(keyGoalSchema).length(KEY_GOALS).catch(emptyGoals),
+    keyGoals: z.array(keyGoalSchema).max(MAX_GOALS).default([]),
   })
   .refine((m) => new Set(m.habits.map((h) => h.id)).size === m.habits.length, "Hábito repetido no mês.");
 
@@ -87,10 +89,12 @@ export const actionSchema = z
     z.object({
       type: z.literal("setGoalText"),
       key: monthKeySchema,
-      index: z.number().int().min(0).max(KEY_GOALS - 1),
+      index: goalIndexSchema,
       text: z.string().max(LIMITS.goalText),
     }),
-    z.object({ type: z.literal("cycleGoal"), key: monthKeySchema, index: z.number().int().min(0).max(KEY_GOALS - 1) }),
+    z.object({ type: z.literal("cycleGoal"), key: monthKeySchema, index: goalIndexSchema }),
+    z.object({ type: z.literal("addGoal"), key: monthKeySchema }),
+    z.object({ type: z.literal("removeGoal"), key: monthKeySchema, index: goalIndexSchema }),
     z.object({
       type: z.literal("addHabit"),
       key: monthKeySchema,

@@ -1,6 +1,6 @@
 import "server-only";
 import { and, asc, eq } from "drizzle-orm";
-import { DEFAULT_MOTTO, emptyGoals, reducer, type Action } from "../model";
+import { DEFAULT_MOTTO, reducer, type Action } from "../model";
 import type { AppData, GoalStatus, Mark, MonthData } from "../types";
 import type { Db } from "./db";
 import { habits, keyGoals, marks, months, users } from "./schema";
@@ -24,7 +24,7 @@ export async function loadAppData(db: Conn, userId: string): Promise<AppData> {
 
   const data: AppData = { version: 1, motto: user?.motto ?? DEFAULT_MOTTO, months: {} };
   for (const m of monthRows) {
-    data.months[m.key] = { habits: [], marks: {}, notes: m.notes, keyGoals: emptyGoals() };
+    data.months[m.key] = { habits: [], marks: {}, notes: m.notes, keyGoals: [] };
   }
   for (const h of habitRows) data.months[h.monthKey]?.habits.push({ id: h.id, name: h.name });
   for (const k of markRows) {
@@ -34,9 +34,7 @@ export async function loadAppData(db: Conn, userId: string): Promise<AppData> {
   }
   for (const g of goalRows) {
     const month = data.months[g.monthKey];
-    if (month && g.position < month.keyGoals.length) {
-      month.keyGoals[g.position] = { text: g.text, status: g.status as GoalStatus };
-    }
+    month?.keyGoals.push({ text: g.text, status: g.status as GoalStatus }); // rows come ordered by position
   }
   return data;
 }
@@ -62,9 +60,11 @@ async function saveMonth(tx: Tx, userId: string, key: string, month: MonthData) 
       : [],
   );
   if (markRows.length) await tx.insert(marks).values(markRows);
-  await tx
-    .insert(keyGoals)
-    .values(month.keyGoals.map((g, position) => ({ userId, monthKey: key, position, text: g.text, status: g.status })));
+  if (month.keyGoals.length) {
+    await tx
+      .insert(keyGoals)
+      .values(month.keyGoals.map((g, position) => ({ userId, monthKey: key, position, text: g.text, status: g.status })));
+  }
 }
 
 /** Applies one action for one user, atomically. Returns the new data. */

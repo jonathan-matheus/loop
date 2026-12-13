@@ -33,4 +33,5 @@ export type AppData = {
 };
 
 export const MAX_HABITS = 8;
-export const KEY_GOALS = 5;
+/** Most key goals in one month (the list grows with "Adicionar meta"). */
+export const MAX_GOALS = 20;

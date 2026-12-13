@@ -44,14 +44,17 @@ Campo livre para os resultados do mês, escrito em verde como no quadro. Exemplo
 
 ## Metas chave
 
-Até cinco metas para o mês (só na roda do mês; a semana não tem metas).
+As metas do mês, quantas você quiser (até 20). Só existem na roda do mês; a semana não tem metas.
 
-1. **Escreva a meta** no campo da linha ("Escreva uma meta do mês…"). Salva sozinho enquanto você digita.
-2. **No fim do mês, marque o resultado** no quadradinho à direita: **—** (sem resultado) →
-   <span class="feito">✓ cumprida</span> → <span class="falhou">✗ não cumprida</span> → **—**.
-   O quadradinho só fica ativo depois que a meta tem texto.
+- **Adicionar:** toque em **+ Adicionar meta** e escreva. Salva sozinho enquanto você digita. Na última meta, **Enter**
+  já abre a próxima.
+- **Marcar o resultado:** no quadradinho ao lado: **—** (sem resultado) → <span class="feito">✓ cumprida</span> →
+  <span class="falhou">✗ não cumprida</span> → **—**. Ele só fica ativo depois que a meta tem texto.
+- **Remover:** toque no **×** da linha. Se a meta tem texto, o botão vira **Remover?**: toque de novo em até 6
+  segundos para confirmar.
 
-Cada mês tem as próprias metas: um mês novo começa com as cinco linhas em branco.
+Embaixo do painel aparece quantas metas foram cumpridas. Cada mês tem as próprias metas: um mês novo começa sem
+nenhuma. Na imagem exportada, as metas aparecem uma por linha (até 5; passando disso, "+ N metas").
 
 ## Exportar imagem
 

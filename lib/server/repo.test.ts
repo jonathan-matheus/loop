@@ -35,8 +35,13 @@ describe.skipIf(!hasDb)("repo (PostgreSQL)", () => {
       { type: "cycleMark", key: "2026-11", habitId: "ori", day: 1 },
       { type: "cycleMark", key: "2026-11", habitId: "ori", day: 1 },
       { type: "setNotes", key: "2026-11", notes: "Mês bom" },
+      { type: "addGoal", key: "2026-11" },
+      { type: "addGoal", key: "2026-11" },
+      { type: "addGoal", key: "2026-11" },
+      { type: "setGoalText", key: "2026-11", index: 0, text: "Ler 1 livro" },
       { type: "setGoalText", key: "2026-11", index: 2, text: "Terminar seção 2" },
       { type: "cycleGoal", key: "2026-11", index: 2 },
+      { type: "removeGoal", key: "2026-11", index: 1 },
       { type: "moveHabit", key: "2026-11", habitId: "ori", delta: -1 },
       { type: "cycleMark", key: "2026-12", habitId: "duo", day: 13 }, // dezembro herda a lista
       { type: "removeHabit", key: "2026-12", habitId: "ori" },

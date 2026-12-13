@@ -26,7 +26,7 @@ describe("validateBackup", () => {
     delete b.months["2026-11"].keyGoals;
     const m = validateBackup(b).months["2026-11"];
     expect(m.notes).toBe("");
-    expect(m.keyGoals).toHaveLength(5);
+    expect(m.keyGoals).toEqual([]);
   });
 
   it("recusa o que não é backup do Loop", () => {
@@ -68,6 +68,9 @@ describe("validateBackup", () => {
 describe("parseAction", () => {
   it("aceita ações válidas", () => {
     expect(parseAction({ type: "cycleMark", key: "2026-12", habitId: "h1", day: 13 }).ok).toBe(true);
+    expect(parseAction({ type: "addGoal", key: "2026-12" }).ok).toBe(true);
+    expect(parseAction({ type: "removeGoal", key: "2026-12", index: 19 }).ok).toBe(true);
+    expect(parseAction({ type: "removeGoal", key: "2026-12", index: 20 }).ok).toBe(false);
     expect(parseAction({ type: "setMotto", motto: "x" }).ok).toBe(true);
   });
 

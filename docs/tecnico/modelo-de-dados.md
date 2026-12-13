@@ -14,7 +14,7 @@ type MonthData = {
   habits: Habit[];                               // 1 a 8; índice 0 = anel de fora
   marks: Record<string, Record<number, Mark>>;   // habitId → dia (1-31) → marca
   notes: string;                                 // "Observações"
-  keyGoals: KeyGoal[];                           // sempre 5
+  keyGoals: KeyGoal[];                           // 0 a 20, na ordem da tela
 };
 
 type AppData = {

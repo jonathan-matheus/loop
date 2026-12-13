@@ -20,7 +20,7 @@ apagado no fim). Sem `DATABASE_URL`, os testes de banco são pulados.
 
 ## Verificado na mão (versão com banco, dez/2026)
 
-- [x] `npm test` (29 testes desde a v0.5.0), `npm run lint`, `tsc --noEmit` sem erros
+- [x] `npm test` (31 testes desde a v0.6.0), `npm run lint`, `tsc --noEmit` sem erros
 - [x] `npm audit --omit=dev`: 0 vulnerabilidades
 - [x] Sem cookie, `/` redireciona para `/login`; logado, `/login` redireciona para `/`
 - [x] API: `401` sem sessão; `403` com `Origin` de outro site; `400` para dia 32, backup com nome de hábito que não é texto e corpo de 2 MB

@@ -31,7 +31,7 @@ passar a ter vários usuários sem remodelar nada.
 | `months` | `user_id, key` | um mês usado (`AAAA-MM`) e as Observações |
 | `habits` | `user_id, month_key, id` | hábitos do mês, com `position` (0 = anel de fora) |
 | `marks` | `user_id, month_key, habit_id, day` | `done` ou `fail` (enum `mark`) |
-| `key_goals` | `user_id, month_key, position` | as 5 metas chave, texto e status (enum `goal_status`) |
+| `key_goals` | `user_id, month_key, position` | as metas chave do mês (0 a 20, `position` a partir de 0), texto e status (enum `goal_status`) |
 
 Apagar um mês apaga em cascata os hábitos, marcações e metas dele; apagar um hábito apaga as marcações dele;
 apagar o usuário apaga tudo.

@@ -20,6 +20,8 @@ Toda mudança de dados passa por `dispatch(ação)`. Não existe outro caminho p
 | `setMark` | define a marca (ou `null` para apagar). Usada no `DaySheet` |
 | `setNotes` | texto das Observações |
 | `setGoalText` / `cycleGoal` | texto e status (`none` → `done` → `fail`) de uma Meta chave |
+| `addGoal` | põe uma meta vazia no fim da lista do mês; ignora a 21ª (`MAX_GOALS`) |
+| `removeGoal` | tira a meta do `index`; as seguintes sobem uma posição |
 | `addHabit` | adiciona com o `habitId` que vem na ação (criado no navegador com `newId()`); ignora nome vazio, id repetido e o 9º hábito |
 | `renameHabit` / `moveHabit` | renomeia; troca de posição com o vizinho |
 | `removeHabit` | tira da lista e apaga as marcações daquele hábito **no mês** |
@@ -80,7 +82,7 @@ Na página `/login` o store **não** começa a carregar (um `401` ali recarregar
 
 `validateBackup(raw)` (em `lib/validation.ts`) confere **cada campo**: chaves `AAAA-MM`, até 8 hábitos com ids
 únicos, nomes com até 40 caracteres, marcações só de hábitos que existem e só em dias que existem no mês,
-5 metas, textos dentro dos limites (`LIMITS`). Completa `notes` e `keyGoals` que faltarem. Qualquer outra coisa
+até 20 metas, textos dentro dos limites (`LIMITS`). Completa `notes` (vazio) e `keyGoals` (lista vazia) que faltarem. Qualquer outra coisa
 gera um erro em português, que a tela de Ajustes mostra.
 
 Os mesmos limites estão no `maxLength` dos campos, então o usuário não consegue digitar algo que o servidor recusaria.

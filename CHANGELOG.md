@@ -10,6 +10,17 @@ Versões no formato **MAJOR.MINOR.PATCH** ([SemVer](https://semver.org/lang/pt-B
 Cada versão é um commit na `main` com a tag `vX.Y.Z` (`git tag -a`), a versão no `package.json` e a imagem
 `loop:X.Y.Z` enviada para a VPS (`deploy/enviar.sh`).
 
+## [0.6.0] - 2026-12-13
+
+### Mudado
+- **Metas chave com quantidade livre:** botão **+ Adicionar meta** e **×** para remover (pede confirmação quando a
+  meta tem texto), até 20 por mês. Um mês novo começa sem metas.
+- A imagem exportada do mês lista as metas uma por linha, com ✓/✗ e o texto (até 5; depois, "+ N metas").
+
+### Banco
+- Migração `0001_metas_variaveis`: apaga as casas de meta vazias (sem texto e sem resultado) que as 5 casas fixas
+  gravavam e renumera as que sobram. Roda sozinha ao subir a versão.
+
 ## [0.5.1] - 2026-12-13
 
 ### Corrigido

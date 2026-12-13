@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { emptyData, reducer, resolveMonth } from "./model";
+import { MAX_GOALS } from "./types";
 
 describe("reducer", () => {
   it("addHabit usa o id que vem na ação e ignora id repetido", () => {
@@ -33,5 +34,27 @@ describe("reducer", () => {
   it("mês novo herda os hábitos do anterior", () => {
     const d = reducer(emptyData(), { type: "addHabit", key: "2026-11", habitId: "h", name: "H" });
     expect(resolveMonth(d, "2027-01").habits).toEqual([{ id: "h", name: "H" }]);
+  });
+
+  it("metas chave: começa sem nenhuma, adiciona, escreve, marca e remove", () => {
+    const k = "2026-12";
+    expect(resolveMonth(emptyData(), k).keyGoals).toEqual([]);
+    let d = emptyData();
+    for (let i = 0; i < 3; i++) d = reducer(d, { type: "addGoal", key: k });
+    d = reducer(d, { type: "setGoalText", key: k, index: 0, text: "A" });
+    d = reducer(d, { type: "setGoalText", key: k, index: 1, text: "B" });
+    d = reducer(d, { type: "setGoalText", key: k, index: 2, text: "C" });
+    d = reducer(d, { type: "cycleGoal", key: k, index: 2 });
+    d = reducer(d, { type: "removeGoal", key: k, index: 1 });
+    expect(d.months[k].keyGoals).toEqual([
+      { text: "A", status: "none" },
+      { text: "C", status: "done" },
+    ]);
+  });
+
+  it("metas chave: no máximo MAX_GOALS", () => {
+    let d = emptyData();
+    for (let i = 0; i < MAX_GOALS + 3; i++) d = reducer(d, { type: "addGoal", key: "2026-12" });
+    expect(d.months["2026-12"].keyGoals).toHaveLength(MAX_GOALS);
   });
 });
