@@ -1,13 +1,20 @@
-import { daysInMonth, elapsedDays, monthName, parseMonthKey, splitIsoDate } from "./dates";
 import { WHEEL, cellPath, dayLabelPosition, dayWedgePath, habitLabelPosition } from "./geometry";
 import { resolveMonth } from "./model";
+import { percent } from "./stats";
 import type { AppData } from "./types";
+import { isoWeekNumber, weekView, type WeekView } from "./week";
+import { monthWheel, weekWheel, type WheelModel } from "./wheel";
 
 /**
- * Draws the month board (wheel + Observações + Metas chave + motto) on a
- * 1080×1350 canvas (Instagram portrait) and shares or downloads it as PNG.
- * The wheel reuses the same SVG paths through Path2D. Always light "paper" colors.
+ * Draws the board on a 1080×1350 canvas (Instagram portrait) and shares or
+ * downloads it as PNG. The wheel comes from the same WheelModel the screen
+ * uses (lib/wheel.ts), so the month and the week look the same:
+ * - month: wheel + Observações + Metas chave + motto;
+ * - week: wheel + Resumo da semana + motto.
+ * Paths are the SVG ones, through Path2D. Always light "paper" colors.
  */
+
+export type ExportView = { mode: "month"; key: string } | { mode: "week"; start: string };
 
 const W = 1080;
 const H = 1350;
@@ -53,12 +60,166 @@ function bar(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, lab
   ctx.fillText(label, x + w / 2, y + 27);
 }
 
-export async function renderMonthImage(data: AppData, key: string, todayIso: string): Promise<Blob> {
+/** The wheel, in SVG coordinates scaled into place. */
+function drawWheel(ctx: CanvasRenderingContext2D, wheel: WheelModel, sans: string, marker: string) {
+  const { rings, slices, center } = wheel;
+  const n = slices.length;
+  const ringCount = Math.max(rings.length, 1);
+  const scale = 2.25;
+  ctx.save();
+  ctx.setTransform(scale, 0, 0, scale, (W - WHEEL.size * scale) / 2, 120);
+
+  ctx.lineWidth = 0.6;
+  ctx.strokeStyle = C.grid;
+  rings.forEach((habit, ring) => {
+    slices.forEach((s, i) => {
+      const p = new Path2D(cellPath(ring, ringCount, i + 1, n));
+      const exists = habit.id in s.marks;
+      const mark = s.marks[habit.id];
+      ctx.fillStyle = mark ? C[mark] : s.locked || !exists ? C.future : C.paper;
+      ctx.fill(p);
+      ctx.stroke(p);
+    });
+  });
+  slices.forEach((s, i) => {
+    if (!s.isToday) return;
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = C.ink;
+    ctx.stroke(new Path2D(dayWedgePath(i + 1, n)));
+  });
+
+  // day labels (the week wheel has the weekday above the number)
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  slices.forEach((s, i) => {
+    const p = dayLabelPosition(i + 1, n);
+    if (s.sublabel) {
+      ctx.fillStyle = C.soft;
+      ctx.font = `700 7px ${sans}`;
+      ctx.fillText(s.sublabel, p.x, p.y - 6);
+      ctx.fillStyle = C.ink;
+      ctx.font = `600 11px ${sans}`;
+      ctx.fillText(s.label, p.x, p.y + 5);
+    } else {
+      ctx.fillStyle = C.ink;
+      ctx.font = `600 10px ${sans}`;
+      ctx.fillText(s.label, p.x, p.y);
+    }
+  });
+
+  // habit names in the free quadrant
+  const ringWidth = (WHEEL.rOuter - WHEEL.rInner) / ringCount;
+  const labelSize = Math.min(ringWidth * 0.78, 15);
+  ctx.textAlign = "right";
+  rings.forEach((habit, ring) => {
+    const p = habitLabelPosition(ring, ringCount);
+    const name = (habit.name.length > 20 ? `${habit.name.slice(0, 19)}…` : habit.name).toUpperCase();
+    ctx.font = `${labelSize}px ${marker}`;
+    ctx.fillStyle = C.ink;
+    ctx.fillText(name, p.x, p.y);
+    const w = ctx.measureText(name).width;
+    ctx.font = `700 ${labelSize * 0.8}px ${sans}`;
+    ctx.fillStyle = C.soft;
+    ctx.fillText(`${ring + 1}.`, p.x - w - 3, p.y);
+  });
+
+  // period in the middle
+  ctx.textAlign = "center";
+  ctx.fillStyle = C.soft;
+  ctx.font = `700 8px ${sans}`;
+  ctx.fillText(center.title, WHEEL.cx, WHEEL.cy - 22);
+  ctx.fillStyle = C.ink;
+  ctx.font = `${center.line1.length > 10 ? 12 : center.line1.length > 7 ? 14 : 17}px ${marker}`;
+  ctx.fillText(center.line1, WHEEL.cx, WHEEL.cy);
+  ctx.font = `16px ${marker}`;
+  ctx.fillText(center.line2, WHEEL.cx, WHEEL.cy + 22);
+  ctx.restore();
+}
+
+const TOP = 1050; // panels under the wheel
+const PANEL_H = 190;
+
+function drawMonthPanels(ctx: CanvasRenderingContext2D, data: AppData, key: string, sans: string, marker: string) {
   const month = resolveMonth(data, key);
-  const days = daysInMonth(key);
-  const rings = Math.max(month.habits.length, 1);
-  const elapsed = elapsedDays(key, todayIso);
-  const today = splitIsoDate(todayIso);
+  const notesW = 560;
+  bar(ctx, 60, TOP, notesW, "OBSERVAÇÕES", sans);
+  ctx.strokeStyle = C.bar;
+  ctx.lineWidth = 3;
+  ctx.strokeRect(60, TOP, notesW, PANEL_H);
+  ctx.font = `34px ${marker}`;
+  ctx.fillStyle = C.done;
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+  wrap(ctx, month.notes.trim(), notesW - 40)
+    .slice(0, 3)
+    .forEach((line, i) => ctx.fillText(line, 80, TOP + 100 + i * 42));
+
+  const goalsX = 660;
+  const goalsW = W - 60 - goalsX;
+  bar(ctx, goalsX, TOP, goalsW, "METAS CHAVE", sans);
+  ctx.strokeRect(goalsX, TOP, goalsW, PANEL_H);
+  const cell = goalsW / month.keyGoals.length;
+  month.keyGoals.forEach((g, i) => {
+    const x = goalsX + i * cell;
+    if (i > 0) {
+      ctx.beginPath();
+      ctx.moveTo(x, TOP + 52);
+      ctx.lineTo(x, TOP + PANEL_H);
+      ctx.stroke();
+    }
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = `54px ${marker}`;
+    ctx.fillStyle = g.status === "done" ? C.done : g.status === "fail" ? C.fail : C.soft;
+    ctx.fillText(g.status === "done" ? "✓" : g.status === "fail" ? "✗" : "—", x + cell / 2, TOP + 112);
+    if (g.text) {
+      ctx.font = `500 15px ${sans}`;
+      ctx.fillStyle = C.soft;
+      ctx.fillText(g.text.length > 9 ? `${g.text.slice(0, 8)}…` : g.text, x + cell / 2, TOP + 168);
+    }
+  });
+}
+
+/** Week: one panel with every habit (two columns of up to 4); totals in the title bar. */
+function drawWeekPanel(ctx: CanvasRenderingContext2D, week: WeekView, sans: string, marker: string) {
+  const x = 60;
+  const w = W - 120;
+  const total = week.possible ? percent(week.done / week.possible) : "—";
+  const full = week.days.filter((d) => d.possible > 0 && d.done === d.possible).length;
+  const counted = week.days.filter((d) => d.possible > 0).length;
+  bar(ctx, x, TOP, w, `RESUMO DA SEMANA · ${total} CUMPRIDO · ${full}/${counted} DIAS COMPLETOS`, sans);
+  ctx.strokeStyle = C.bar;
+  ctx.lineWidth = 3;
+  ctx.strokeRect(x, TOP, w, PANEL_H);
+
+  const colW = w / 2;
+  const rowH = 30; // 4 rows between the bar and the bottom edge
+  week.rows.slice(0, 8).forEach((r, i) => {
+    const cx = x + (i < 4 ? 0 : colW) + 24;
+    const cy = TOP + 82 + (i % 4) * rowH;
+    const rate = r.possible ? r.done / r.possible : 0;
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "left";
+    ctx.font = `700 18px ${sans}`;
+    ctx.fillStyle = C.soft;
+    ctx.fillText(`${i + 1}.`, cx, cy);
+    ctx.font = `24px ${marker}`;
+    ctx.fillStyle = C.ink;
+    const name = r.name.length > 16 ? `${r.name.slice(0, 15)}…` : r.name;
+    ctx.fillText(name.toUpperCase(), cx + 30, cy);
+    ctx.textAlign = "right";
+    ctx.font = `600 20px ${sans}`;
+    ctx.fillStyle = C.soft;
+    ctx.fillText(`${r.done}/${r.possible}`, cx + colW - 130, cy);
+    ctx.font = `800 22px ${sans}`;
+    ctx.fillStyle = r.possible && rate >= 0.8 ? C.done : C.ink;
+    ctx.fillText(r.possible ? percent(rate) : "—", cx + colW - 50, cy);
+  });
+}
+
+export async function renderBoardImage(data: AppData, view: ExportView, todayIso: string): Promise<Blob> {
+  const isWeek = view.mode === "week";
+  const wheel = isWeek ? weekWheel(data, view.start, todayIso) : monthWheel(data, view.key, todayIso);
 
   const sans = cssFont("--font-geist-sans", "system-ui, sans-serif");
   const marker = cssFont("--font-marker", "cursive");
@@ -84,106 +245,11 @@ export async function renderMonthImage(data: AppData, key: string, todayIso: str
   ctx.fillText("PLANEJAMENTO", W - 60, 60);
   ctx.font = `800 46px ${sans}`;
   ctx.fillStyle = C.ink;
-  ctx.fillText("MENSAL", W - 60, 104);
+  ctx.fillText(isWeek ? "SEMANAL" : "MENSAL", W - 60, 104);
 
-  // wheel, in SVG coordinates scaled into place
-  const scale = 2.25;
-  const ox = (W - WHEEL.size * scale) / 2;
-  const oy = 120;
-  ctx.save();
-  ctx.setTransform(scale, 0, 0, scale, ox, oy);
-  ctx.lineWidth = 0.6;
-  ctx.strokeStyle = C.grid;
-  month.habits.forEach((habit, ring) => {
-    for (let day = 1; day <= days; day++) {
-      const p = new Path2D(cellPath(ring, rings, day, days));
-      const mark = month.marks[habit.id]?.[day];
-      ctx.fillStyle = mark ? C[mark] : day > elapsed ? C.future : C.paper;
-      ctx.fill(p);
-      ctx.stroke(p);
-    }
-  });
-  if (key === today.key) {
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = C.ink;
-    ctx.stroke(new Path2D(dayWedgePath(today.day, days)));
-  }
-
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  for (let day = 1; day <= days; day++) {
-    const p = dayLabelPosition(day, days);
-    ctx.fillStyle = C.ink;
-    ctx.font = `600 10px ${sans}`;
-    ctx.fillText(String(day), p.x, p.y);
-  }
-
-  const ringWidth = (WHEEL.rOuter - WHEEL.rInner) / rings;
-  const labelSize = Math.min(ringWidth * 0.78, 15);
-  ctx.textAlign = "right";
-  month.habits.forEach((habit, ring) => {
-    const p = habitLabelPosition(ring, rings);
-    const name = habit.name.length > 20 ? `${habit.name.slice(0, 19)}…` : habit.name;
-    ctx.font = `${labelSize}px ${marker}`;
-    ctx.fillStyle = C.ink;
-    ctx.fillText(name.toUpperCase(), p.x, p.y);
-    const w = ctx.measureText(name.toUpperCase()).width;
-    ctx.font = `700 ${labelSize * 0.8}px ${sans}`;
-    ctx.fillStyle = C.soft;
-    ctx.fillText(`${ring + 1}.`, p.x - w - 3, p.y);
-  });
-
-  ctx.textAlign = "center";
-  ctx.fillStyle = C.soft;
-  ctx.font = `700 8px ${sans}`;
-  ctx.fillText("MÊS/ANO", WHEEL.cx, WHEEL.cy - 22);
-  ctx.fillStyle = C.ink;
-  const mName = monthName(key).toUpperCase();
-  ctx.font = `${mName.length > 7 ? 14 : 17}px ${marker}`;
-  ctx.fillText(mName, WHEEL.cx, WHEEL.cy);
-  ctx.font = `16px ${marker}`;
-  ctx.fillText(String(parseMonthKey(key).year), WHEEL.cx, WHEEL.cy + 22);
-  ctx.restore();
-
-  // Observações (left) and Metas chave (right)
-  const top = 1050;
-  const notesW = 560;
-  bar(ctx, 60, top, notesW, "OBSERVAÇÕES", sans);
-  ctx.strokeStyle = C.bar;
-  ctx.lineWidth = 3;
-  ctx.strokeRect(60, top, notesW, 190);
-  ctx.font = `34px ${marker}`;
-  ctx.fillStyle = C.done;
-  ctx.textAlign = "left";
-  ctx.textBaseline = "alphabetic";
-  wrap(ctx, month.notes.trim(), notesW - 40)
-    .slice(0, 3)
-    .forEach((line, i) => ctx.fillText(line, 80, top + 100 + i * 42));
-
-  const goalsX = 660;
-  const goalsW = W - 60 - goalsX;
-  bar(ctx, goalsX, top, goalsW, "METAS CHAVE", sans);
-  ctx.strokeRect(goalsX, top, goalsW, 190);
-  const cell = goalsW / month.keyGoals.length;
-  month.keyGoals.forEach((g, i) => {
-    const x = goalsX + i * cell;
-    if (i > 0) {
-      ctx.beginPath();
-      ctx.moveTo(x, top + 52);
-      ctx.lineTo(x, top + 190);
-      ctx.stroke();
-    }
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.font = `54px ${marker}`;
-    ctx.fillStyle = g.status === "done" ? C.done : g.status === "fail" ? C.fail : C.soft;
-    ctx.fillText(g.status === "done" ? "✓" : g.status === "fail" ? "✗" : "—", x + cell / 2, top + 112);
-    if (g.text) {
-      ctx.font = `500 15px ${sans}`;
-      ctx.fillStyle = C.soft;
-      ctx.fillText(g.text.length > 9 ? `${g.text.slice(0, 8)}…` : g.text, x + cell / 2, top + 168);
-    }
-  });
+  drawWheel(ctx, wheel, sans, marker);
+  if (isWeek) drawWeekPanel(ctx, weekView(data, view.start, todayIso), sans, marker);
+  else drawMonthPanels(ctx, data, view.key, sans, marker);
 
   // motto
   if (data.motto.trim()) {
@@ -204,14 +270,22 @@ export async function renderMonthImage(data: AppData, key: string, todayIso: str
   );
 }
 
-export async function exportMonthImage(data: AppData, key: string, todayIso: string) {
-  const blob = await renderMonthImage(data, key, todayIso);
-  const file = new File([blob], `loop-${key}.png`, { type: "image/png" });
+/** "loop-2026-12.png" or "loop-semana-2026-W50.png" (ISO week of the week's Thursday year). */
+export function imageFileName(view: ExportView): string {
+  if (view.mode === "month") return `loop-${view.key}.png`;
+  const [y, m, d] = view.start.split("-").map(Number);
+  const thursday = new Date(y, m - 1, d + 3, 12);
+  return `loop-semana-${thursday.getFullYear()}-W${String(isoWeekNumber(view.start)).padStart(2, "0")}.png`;
+}
+
+export async function exportBoardImage(data: AppData, view: ExportView, todayIso: string) {
+  const blob = await renderBoardImage(data, view, todayIso);
+  const file = new File([blob], imageFileName(view), { type: "image/png" });
 
   // Phone: native share sheet (Instagram, WhatsApp…). Desktop: download.
   if (navigator.canShare?.({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], title: `Loop · ${key}` });
+      await navigator.share({ files: [file], title: `Loop · ${file.name.replace(/^loop-|\.png$/g, "")}` });
       return;
     } catch (err) {
       if (err instanceof DOMException && err.name === "AbortError") return;

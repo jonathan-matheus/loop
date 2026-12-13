@@ -10,6 +10,15 @@ Versões no formato **MAJOR.MINOR.PATCH** ([SemVer](https://semver.org/lang/pt-B
 Cada versão é um commit na `main` com a tag `vX.Y.Z` (`git tag -a`), a versão no `package.json` e a imagem
 `loop:X.Y.Z` enviada para a VPS (`deploy/enviar.sh`).
 
+## [0.5.0] - 2026-12-13
+
+### Adicionado
+- **Exportar imagem** também na roda da semana: quadro 1080 × 1350 com "PLANEJAMENTO SEMANAL", a roda de 7 fatias e
+  o Resumo da semana (% de cada hábito, % cumprido e dias completos). Arquivo `loop-semana-AAAA-WNN.png`.
+
+### Mudado
+- A imagem é desenhada a partir do mesmo modelo de roda da tela (`drawWheel` + `WheelModel`), para o mês e a semana.
+
 ## [0.4.0] - 2026-12-13
 
 ### Mudado

@@ -30,3 +30,16 @@ flowchart TD
   C -- usuário cancelou --> E[nada]
   C -- erro --> D
 ```
+
+## Mês ou semana
+
+`renderBoardImage(data, view, hoje)` recebe `{ mode: "month", key }` ou `{ mode: "week", start }`. A roda é desenhada
+por `drawWheel` a partir do **mesmo `WheelModel`** da tela (`monthWheel` / `weekWheel`), então as duas imagens têm o
+mesmo visual que a tela. Muda só o que fica embaixo da roda:
+
+| | Mês | Semana |
+|---|---|---|
+| Cabeçalho | PLANEJAMENTO **MENSAL** | PLANEJAMENTO **SEMANAL** |
+| Painéis | Observações + Metas chave | Resumo da semana: até 8 hábitos em duas colunas; % cumprido e dias completos na barra |
+| Arquivo | `loop-AAAA-MM.png` | `loop-semana-AAAA-WNN.png` (ano e número da semana ISO, por `imageFileName`) |
+

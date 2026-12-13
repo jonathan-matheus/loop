@@ -78,6 +78,8 @@ O app lembra qual roda você usou por último. Na tela **Hoje** há dois atalhos
     Uma semana como 30/nov a 6/dez usa a lista de hábitos de cada mês. Um hábito que só começou em dezembro aparece
     com a fatia de novembro apagada (não existia) e não conta na % daquele dia.
 
-!!! note "Exportar imagem"
-    A imagem exportada é sempre a do mês, com Observações e Metas.
+!!! tip "Exportar imagem da semana"
+    Com a roda da semana aberta, **Exportar imagem** gera o quadro da semana (1080 × 1350): "PLANEJAMENTO SEMANAL",
+    a roda de 7 fatias e o **Resumo da semana** (% de cada hábito, % cumprido e dias completos), com a frase embaixo.
+    O arquivo se chama `loop-semana-AAAA-WNN.png` (ex.: `loop-semana-2026-W50.png`).
 

@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { splitIsoDate, weekdayLabel } from "@/lib/dates";
-import { exportMonthImage } from "@/lib/exportImage";
+import { exportBoardImage } from "@/lib/exportImage";
 import { resolveMonth } from "@/lib/model";
 import { monthStats, percent } from "@/lib/stats";
 import {
@@ -73,7 +73,7 @@ export default function MonthScreen() {
   async function share() {
     setSharing(true);
     try {
-      await exportMonthImage(data!, key!, todayIso);
+      await exportBoardImage(data!, isWeek ? { mode: "week", start } : { mode: "month", key: key! }, todayIso);
     } finally {
       setSharing(false);
     }
@@ -94,16 +94,14 @@ export default function MonthScreen() {
             <MonthNav monthKey={key} todayKey={today.key} />
           )}
         </div>
-        {!isWeek && (
-          <button
-            type="button"
-            onClick={share}
-            disabled={sharing || month.habits.length === 0}
-            className="rounded-lg bg-bar px-4 py-2.5 text-sm font-semibold text-bar-ink disabled:opacity-40"
-          >
-            {sharing ? "Gerando…" : "Exportar imagem"}
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={share}
+          disabled={sharing || wheel.rings.length === 0}
+          className="rounded-lg bg-bar px-4 py-2.5 text-sm font-semibold text-bar-ink disabled:opacity-40"
+        >
+          {sharing ? "Gerando…" : "Exportar imagem"}
+        </button>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
