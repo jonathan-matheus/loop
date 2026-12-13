@@ -1,6 +1,7 @@
-# Tela Mês
+# Tela Mês e semana
 
-É o quadro inteiro: a roda, as Observações, as Metas chave e a frase sobre disciplina.
+É o quadro inteiro: a roda, as Observações, as Metas chave e a frase sobre disciplina. O botão **Mês | Semana**,
+no alto, troca a roda entre o mês inteiro e a semana (veja [Roda da semana](#roda-da-semana)).
 
 ![Tela Mês](../img/mes.png){ .tela }
 
@@ -58,3 +59,25 @@ O botão **Exportar imagem** gera uma figura do quadro do mês, no tamanho de po
 - **No computador** baixa o arquivo `loop-AAAA-MM.png`.
 - A imagem sai sempre em fundo branco, como o quadro de papel, mesmo se o app estiver no modo escuro.
 - O botão fica desligado enquanto o mês não tiver hábitos.
+
+## Roda da semana
+
+Toque em **Semana** no botão **Mês | Semana**. A roda é a mesma, só que com **7 fatias, de segunda a domingo**:
+
+- Em cima de cada número aparece o dia da semana (SEG, TER…). No meio ficam o número da semana no ano
+  (ex.: **SEMANA 50**), as datas e o ano.
+- Marque e corrija do mesmo jeito que no mês: toque na fatia (no celular abre a janela do dia).
+- **‹ ›** muda de semana; **Hoje** volta para a semana atual.
+- À direita, no lugar de Observações e Metas (que são do mês), fica o **Resumo da semana**: quantos dias você fez
+  cada hábito, a % e quantos dias foram completos (todos os hábitos feitos).
+- O topo mostra o % cumprido da semana, contando só os dias até hoje.
+
+O app lembra qual roda você usou por último. Na tela **Hoje** há dois atalhos: **Roda da semana** e **Roda do mês**.
+
+!!! info "Semana que atravessa o mês"
+    Uma semana como 30/nov a 6/dez usa a lista de hábitos de cada mês. Um hábito que só começou em dezembro aparece
+    com a fatia de novembro apagada (não existia) e não conta na % daquele dia.
+
+!!! note "Exportar imagem"
+    A imagem exportada é sempre a do mês, com Observações e Metas.
+

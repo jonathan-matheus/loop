@@ -4,7 +4,7 @@ export function PageHeader({ title, subtitle, right }: { title: string; subtitle
   return (
     <header className="mb-5 flex items-end justify-between gap-3">
       <div>
-        <p className="text-xs font-bold tracking-[0.2em] text-ink-soft uppercase">Loop · planejamento mensal</p>
+        <p className="text-xs font-bold tracking-[0.2em] text-ink-soft uppercase">Loop · roda de hábitos</p>
         <h1 className="text-2xl font-bold">{title}</h1>
         {subtitle && <p className="text-sm text-ink-soft first-letter:uppercase">{subtitle}</p>}
       </div>

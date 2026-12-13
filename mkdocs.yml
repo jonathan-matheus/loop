@@ -79,8 +79,7 @@ nav:
       - usuario/index.md
       - Primeiros passos: usuario/primeiros-passos.md
       - Tela Hoje: usuario/hoje.md
-      - Tela Semana: usuario/semana.md
-      - Tela Mês: usuario/mes.md
+      - Tela Mês e semana: usuario/mes.md
       - Histórico: usuario/historico.md
       - Ajustes e backup: usuario/ajustes.md
       - Perguntas frequentes: usuario/faq.md

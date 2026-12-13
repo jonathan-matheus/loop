@@ -4,7 +4,7 @@ import Link from "next/link";
 import { splitIsoDate, weekdayLabel } from "@/lib/dates";
 import { resolveMonth } from "@/lib/model";
 import { streak } from "@/lib/stats";
-import { dispatch, useData, useToday } from "@/lib/store";
+import { dispatch, setViewWeek, setWheelMode, useData, useToday } from "@/lib/store";
 import { PageHeader, Skeleton } from "./ui";
 
 const LOOK = {
@@ -77,11 +77,22 @@ export default function TodayScreen() {
       )}
 
       <p className="mt-6 flex justify-center gap-6 text-sm">
-        <Link href="/semana" className="font-semibold text-done underline-offset-4 hover:underline">
-          Ver a semana →
+        <Link
+          href="/mes"
+          onClick={() => {
+            setViewWeek(null);
+            setWheelMode("week");
+          }}
+          className="font-semibold text-done underline-offset-4 hover:underline"
+        >
+          Roda da semana →
         </Link>
-        <Link href="/mes" className="font-semibold text-done underline-offset-4 hover:underline">
-          Ver a roda do mês →
+        <Link
+          href="/mes"
+          onClick={() => setWheelMode("month")}
+          className="font-semibold text-done underline-offset-4 hover:underline"
+        >
+          Roda do mês →
         </Link>
       </p>
     </main>

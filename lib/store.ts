@@ -266,3 +266,54 @@ export function useViewKey(): string | null {
   const key = useSyncExternalStore(subscribeView, () => viewKey, () => null);
   return key ?? (today ? today.slice(0, 7) : null);
 }
+
+/* ---------- which wheel the Mês screen shows, and which week ---------- */
+
+export type WheelMode = "month" | "week";
+const MODE_KEY = "loop:roda"; // remembered on this device
+let wheelMode: WheelMode | null = null;
+let viewWeek: string | null = null; // Monday of the week shown
+const wheelListeners = new Set<() => void>();
+
+function emitWheel() {
+  wheelListeners.forEach((l) => l());
+}
+
+function subscribeWheel(listener: () => void) {
+  wheelListeners.add(listener);
+  return () => wheelListeners.delete(listener);
+}
+
+function readMode(): WheelMode {
+  if (wheelMode) return wheelMode;
+  try {
+    wheelMode = localStorage.getItem(MODE_KEY) === "week" ? "week" : "month";
+  } catch {
+    wheelMode = "month";
+  }
+  return wheelMode;
+}
+
+export function setWheelMode(mode: WheelMode) {
+  wheelMode = mode;
+  try {
+    localStorage.setItem(MODE_KEY, mode);
+  } catch {
+    // not remembered, still works
+  }
+  emitWheel();
+}
+
+export function useWheelMode(): WheelMode {
+  return useSyncExternalStore(subscribeWheel, readMode, () => "month");
+}
+
+/** null = the current week. */
+export function setViewWeek(start: string | null) {
+  viewWeek = start;
+  emitWheel();
+}
+
+export function useViewWeek(): string | null {
+  return useSyncExternalStore(subscribeWheel, () => viewWeek, () => null);
+}

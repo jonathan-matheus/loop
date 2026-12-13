@@ -9,15 +9,14 @@ Este guia é para quem vai **usar** o Loop no dia a dia. Não é preciso saber n
 3. A roda do mês vai se pintando de verde e vermelho.
 4. No fim do mês você anota os resultados em **Observações**, fecha as **Metas chave** e, se quiser, exporta a imagem para compartilhar.
 
-## As cinco telas
+## As quatro telas
 
-O app tem uma barra fixa embaixo com cinco abas:
+O app tem uma barra fixa embaixo com quatro abas:
 
 | Aba | Para que serve |
 |---|---|
 | **Hoje** | Marcar os hábitos do dia. É a tela que você vai abrir todo dia |
-| **Semana** | Ver e marcar a semana de segunda a domingo numa grade, com a % de cada hábito |
-| **Mês** | Ver a roda inteira, corrigir dias passados, escrever Observações e Metas chave, exportar a imagem |
+| **Mês** | Ver a roda do mês **ou da semana** (botão Mês \| Semana), corrigir dias passados, corrigir dias passados, escrever Observações e Metas chave, exportar a imagem |
 | **Histórico** | Ver quanto você cumpriu em cada mês e em cada hábito |
 | **Ajustes** | Criar e organizar os hábitos, mudar a frase do rodapé e fazer backup |
 

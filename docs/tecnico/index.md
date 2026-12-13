@@ -51,7 +51,6 @@ Ver também [Banco de dados, API e login](banco-e-api.md).
 app/                       rotas (App Router)
   layout.tsx               <html>, fontes, TabBar, registro do service worker
   page.tsx                 /           → TodayScreen
-  semana/page.tsx          /semana     → WeekScreen
   mes/page.tsx             /mes        → MonthScreen
   historico/page.tsx       /historico  → HistoryScreen
   ajustes/page.tsx         /ajustes    → SettingsScreen
@@ -77,7 +76,8 @@ lib/
   dates.ts                 chaves de mês, dias no mês, dias passados
   geometry.ts              coordenadas polares da roda
   stats.ts                 % e sequências
-  week.ts                  semana (segunda a domingo), número ISO, grade de hábitos × dias
+  week.ts                  semana (segunda a domingo), número ISO, hábitos × dias da semana
+  wheel.ts                 modelo da roda (anéis × fatias) para o mês ou a semana
   exportImage.ts           PNG 1080×1350 em canvas
   iconSvg.ts, iconImage.tsx  ícone do app
 public/sw.js               service worker

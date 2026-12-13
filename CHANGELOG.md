@@ -10,6 +10,17 @@ Versões no formato **MAJOR.MINOR.PATCH** ([SemVer](https://semver.org/lang/pt-B
 Cada versão é um commit na `main` com a tag `vX.Y.Z` (`git tag -a`), a versão no `package.json` e a imagem
 `loop:X.Y.Z` enviada para a VPS (`deploy/enviar.sh`).
 
+## [0.4.0] - 2026-12-13
+
+### Mudado
+- A visão semanal agora é a **mesma roda** do mês, com 7 fatias (segunda a domingo), trocada pelo botão
+  **Mês | Semana** na tela Mês. Na semana, a coluna da direita mostra o resumo de cada hábito.
+- A roda passou a desenhar um modelo genérico (`lib/wheel.ts`), igual para o mês e a semana.
+- O app lembra a última roda usada; a tela Hoje tem os atalhos "Roda da semana" e "Roda do mês".
+
+### Removido
+- A tela de grade `/semana` e a aba Semana da 0.3.0 (nunca publicada na VPS).
+
 ## [0.3.0] - 2026-12-13
 
 ### Adicionado

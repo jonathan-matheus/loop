@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 
 const TABS = [
   { href: "/", label: "Hoje", icon: "M5 12l4 4L19 6" },
-  { href: "/semana", label: "Semana", icon: "M4 6h16v14H4z M4 10h16 M8 4v4 M16 4v4 M8 14h.01 M12 14h.01 M16 14h.01" },
   { href: "/mes", label: "Mês", icon: "M12 3a9 9 0 1 0 9 9h-9z M12 3v9" },
   { href: "/historico", label: "Histórico", icon: "M4 19h16 M7 16V10 M12 16V6 M17 16v-4" },
   { href: "/ajustes", label: "Ajustes", icon: "M4 7h10 M18 7h2 M4 17h4 M12 17h8 M14 5v4 M8 15v4" },

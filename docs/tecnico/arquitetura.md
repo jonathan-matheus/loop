@@ -8,7 +8,6 @@ As telas (`components/*Screen.tsx`) são **client components** (`"use client"`):
 | Rota | Tela |
 |---|---|
 | `/` | `TodayScreen` |
-| `/semana` | `WeekScreen` |
 | `/mes` | `MonthScreen` |
 | `/historico` | `HistoryScreen` |
 | `/ajustes` | `SettingsScreen` |
@@ -57,18 +56,28 @@ const todayIso = useToday(); // "2026-11-07" | ""
 if (!data || !todayIso) return <Skeleton />;
 ```
 
-## Visão semanal
+## Roda do mês e roda da semana
 
-`lib/week.ts` monta a grade da semana sem tocar no React (por isso tem testes próprios). Uma semana pode atravessar
-dois meses e cada mês tem a sua lista, então:
+A `HabitWheel` não sabe se está desenhando um mês ou uma semana: ela recebe um **`WheelModel`** (`lib/wheel.ts`),
+com os anéis (hábitos), as fatias (dias) e o texto do meio.
 
-- cada **linha** é um id de hábito; a ordem e o nome vêm do mês mais recente da semana, e hábitos que só existem no
-  mês anterior vêm depois;
-- cada **casa** procura o mês do seu dia (`resolveMonth`, que herda a lista de um mês ainda não usado) e fica em branco
-  (`available: false`) se o hábito não está naquele mês;
-- tocar numa casa despacha `cycleMark` com o mês **daquela casa**, então o servidor grava no mês certo.
+| | `monthWheel(data, key, hoje)` | `weekWheel(data, segunda, hoje)` |
+|---|---|---|
+| Fatias | 28 a 31, uma por dia do mês | 7, de segunda a domingo |
+| Rótulo da fatia | o número do dia | o dia da semana (SEG…) em cima do número |
+| Meio da roda | MÊS/ANO, mês, ano | SEMANA N, datas, ano |
 
-A semana começa na segunda; o número é o da ISO-8601 (a semana com a primeira quinta-feira do ano é a 1).
+Cada fatia leva o **mês e o dia em que grava** (`key`, `day`), porque uma semana pode atravessar dois meses, e as
+marcações de cada hábito naquele dia. Um hábito ausente de `marks` não existia naquele mês: a casa fica apagada e
+não aceita toque. A geometria (`lib/geometry.ts`) é a mesma: o ângulo de cada fatia é `270° ÷ número de fatias`.
+
+`lib/week.ts` monta os dados da semana sem tocar no React: a ordem e o nome dos hábitos vêm do mês mais recente da
+semana; cada dia usa `resolveMonth` (que herda a lista de um mês ainda não usado). A semana começa na segunda; o
+número é o da ISO-8601 (a semana com a primeira quinta-feira do ano é a 1).
+
+A escolha **Mês | Semana** fica no store (`useWheelMode`), guardada no aparelho (`localStorage`, `loop:roda`), e a
+semana vista em `useViewWeek` (`null` = a atual). Ao trocar, a tela continua perto das mesmas datas: do mês atual
+vai para a semana atual; de outro mês, para a semana do dia 1; da semana, para o mês que tem a maior parte dela.
 
 ## Interação com a roda
 
