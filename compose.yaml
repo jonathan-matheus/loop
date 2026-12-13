@@ -1,27 +1,69 @@
+# Loop: everything runs in containers, nothing is installed on the host.
+# Settings come from .env (copy .env.example to .env the first time).
+#
+# Host networking everywhere: Fedora's firewalld resets connections that go
+# through Docker's port proxy, so each service listens straight on the host,
+# bound to 127.0.0.1 where it does not need to be reachable from outside.
+
+x-database-url: &database-url "postgres://loop:${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}@127.0.0.1:${LOOP_DB_PORT:-5434}/loop"
+
 services:
+  db:
+    # Same version as production (deploy/compose.yml), so backups restore on both sides.
+    image: postgres:18.7-bookworm
+    network_mode: host
+    command: ["postgres", "-c", "listen_addresses=127.0.0.1", "-p", "${LOOP_DB_PORT:-5434}"]
+    environment:
+      POSTGRES_USER: loop
+      POSTGRES_DB: loop
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-p", "${LOOP_DB_PORT:-5434}", "-U", "loop"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
   dev:
     build:
       context: .
       target: dev
+      network: host # downloads during the build also skip Docker's bridge (firewalld)
     user: "1000:1000"
-    # Host networking: Fedora's firewalld resets connections that go through
-    # Docker's port proxy, so the dev server listens straight on the host.
     network_mode: host
-    command: ["sh", "-c", "npm run dev -- -H 0.0.0.0 -p ${LOOP_DEV_PORT:-3100}"]
+    command: ["sh", "-c", "npm run dev -- -H 0.0.0.0 -p ${LOOP_DEV_PORT:-3110}"]
     environment:
+      DATABASE_URL: *database-url
       WATCHPACK_POLLING: "true"
       npm_config_cache: /tmp/.npm
     volumes:
       - ./:/app
       # dependencies live only in this Docker volume, never in the project folder
       - node_modules:/app/node_modules
+    depends_on:
+      db:
+        condition: service_healthy
 
+  # Production build, run locally the way it runs on the server.
   prod:
     profiles: ["prod"]
     build:
       context: .
       target: prod
+      network: host
     network_mode: host
+    read_only: true
+    tmpfs: ["/tmp", "/app/.next/cache"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      DATABASE_URL: *database-url
+      PORT: ${LOOP_PROD_PORT:-8080}
+      HOSTNAME: 127.0.0.1
+    depends_on:
+      db:
+        condition: service_healthy
 
   # Documentation (MkDocs + Material theme), also only in a container.
   docs:
@@ -36,3 +78,4 @@ services:
 
 volumes:
   node_modules:
+  pgdata:

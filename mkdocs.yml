@@ -88,7 +88,8 @@ nav:
       - Ambiente com Docker: tecnico/ambiente.md
       - Arquitetura: tecnico/arquitetura.md
       - Modelo de dados: tecnico/modelo-de-dados.md
-      - Estado e persistência: tecnico/estado.md
+      - Banco de dados, API e login: tecnico/banco-e-api.md
+      - Estado e sincronização: tecnico/estado.md
       - Geometria da roda: tecnico/geometria.md
       - Exportar imagem: tecnico/exportar-imagem.md
       - PWA e modo offline: tecnico/pwa.md

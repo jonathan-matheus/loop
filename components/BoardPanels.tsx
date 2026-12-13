@@ -1,6 +1,7 @@
 "use client";
 
 import { dispatch } from "@/lib/store";
+import { LIMITS } from "@/lib/validation";
 import type { GoalStatus, MonthData } from "@/lib/types";
 import { Card } from "./ui";
 
@@ -17,6 +18,7 @@ export function Notes({ monthKey, month }: { monthKey: string; month: MonthData 
       <h2 className="board-bar">Observações</h2>
       <textarea
         value={month.notes}
+        maxLength={LIMITS.notes}
         onChange={(e) => dispatch({ type: "setNotes", key: monthKey, notes: e.target.value })}
         placeholder={"Resultados do mês…\nEx.: emagreci 3 kg, terminei o curso de HTML"}
         rows={4}
@@ -46,6 +48,7 @@ export function KeyGoals({ monthKey, month }: { monthKey: string; month: MonthDa
               </button>
               <input
                 value={g.text}
+                maxLength={LIMITS.goalText}
                 onChange={(e) => dispatch({ type: "setGoalText", key: monthKey, index: i, text: e.target.value })}
                 placeholder={`Meta ${i + 1}`}
                 aria-label={`Texto da meta ${i + 1}`}

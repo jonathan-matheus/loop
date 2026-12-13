@@ -1,0 +1,50 @@
+# Loop · produção na VPS (bf_fedora_44), em /root/loop/compose.yml.
+#
+# A imagem loop:<versão> é montada no PC e enviada pronta (deploy/enviar.sh),
+# porque a VPS tem 1 vCPU. Passo a passo em docs/tecnico/build-e-deploy.md.
+#   docker compose up -d        → app em 127.0.0.1:3120 (só na VPS)
+#   docker compose logs -f app
+#
+# Acesso pelo túnel SSH, como o Gitea e o Ignitab: "tunel-loop" no PC abre
+# http://localhost:3120. A porta fica só em 127.0.0.1 da VPS.
+
+services:
+  db:
+    # Versão fixa, a mesma do PC (compose.yaml), para os backups servirem nos dois lados.
+    image: postgres:18.7-bookworm
+    container_name: loop-db
+    restart: always
+    environment:
+      POSTGRES_USER: loop
+      POSTGRES_DB: loop
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+    volumes:
+      # No PostgreSQL 18, os dados ficam em /var/lib/postgresql/18/docker.
+      # :Z ajusta o rótulo do SELinux (Fedora).
+      - ./data/postgres:/var/lib/postgresql:Z
+    # Sem "ports": o banco só é alcançado pelo app, na rede interna do compose.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U loop -d loop"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    # Troque LOOP_VERSAO no .env a cada versão nova enviada do PC.
+    image: loop:${LOOP_VERSAO:?defina LOOP_VERSAO no .env}
+    container_name: loop-app
+    restart: always
+    environment:
+      # "db" é o nome do serviço acima. As migrações rodam sozinhas quando o app sobe.
+      DATABASE_URL: postgres://loop:${POSTGRES_PASSWORD}@db:5432/loop
+    ports:
+      # Só em 127.0.0.1: acesso pelo túnel SSH.
+      - "127.0.0.1:3120:8080"
+    # O app não grava nada no disco: sistema de arquivos só leitura, sem privilégios.
+    read_only: true
+    tmpfs: ["/tmp", "/app/.next/cache"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      db:
+        condition: service_healthy

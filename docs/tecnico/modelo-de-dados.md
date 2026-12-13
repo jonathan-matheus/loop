@@ -1,6 +1,7 @@
 # Modelo de dados
 
-Definido em `lib/types.ts`. Tudo é guardado como **um único JSON** no `localStorage`, na chave `loop:v1`.
+Definido em `lib/types.ts`. É o formato que a API devolve (`GET /api/data`), o do arquivo de backup e o que o reducer manipula.
+No banco, ele é dividido em tabelas (ver [Banco de dados, API e login](banco-e-api.md#tabelas)).
 
 ```ts
 type Mark = "done" | "fail";

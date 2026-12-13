@@ -10,17 +10,28 @@ USER node
 EXPOSE 3000
 CMD ["npm", "run", "dev", "--", "-H", "0.0.0.0"]
 
-# ---- build: static export into /app/out ----
+# ---- build: standalone Node.js server into /app/.next/standalone ----
 FROM node:22-alpine AS build
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY package.json package-lock.json ./
-RUN npm ci
+RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
 COPY . .
 RUN npm run build
 
-# ---- prod: serve the static site the way it runs in production ----
-FROM nginx:1.27-alpine AS prod
-COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=build /app/out /usr/share/nginx/html
+# ---- prod: only the traced files, run as the unprivileged "node" user ----
+FROM node:22-alpine AS prod
+# npm/npx are not needed to run the server: fewer tools inside the container
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx /opt/yarn* /usr/local/bin/yarn*
+WORKDIR /app
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=8080 HOSTNAME=0.0.0.0
+COPY --from=build /app/.next/standalone ./
+COPY --from=build /app/.next/static ./.next/static
+COPY --from=build /app/public ./public
+# SQL migrations (applied at startup) and the script that creates the user
+COPY --from=build /app/drizzle ./drizzle
+COPY --from=build /app/scripts ./scripts
+USER node
 EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=3s CMD wget -qO /dev/null "http://127.0.0.1:${PORT}/login" || exit 1
+CMD ["node", "server.js"]

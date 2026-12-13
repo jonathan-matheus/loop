@@ -10,25 +10,43 @@ green means done, red means missed. Next to the wheel there is a free-text
 - **History**: completion per month and per habit, plus current streaks.
 - **Settings**: habits of the month (a new month inherits last month's list), motto, JSON backup/restore.
 
-Data stays on the device (`localStorage`); there is no account or server.
-It is an installable, offline-capable PWA.
+Data lives in **PostgreSQL**, behind a small REST API inside the same Next.js app,
+with e-mail/password login (one user for now; every table already has `user_id`).
+It is an installable PWA that opens offline in read-only mode.
 
 ## Stack
 
-Next.js 16 (App Router, static export) · React 19 · TypeScript · Tailwind CSS 4.
-No state library: a pure reducer (`lib/model.ts`) plus a small external store
-(`lib/store.ts`, `useSyncExternalStore`). The wheel is SVG generated from polar
-geometry (`lib/geometry.ts`); the PNG export reuses the same paths via `Path2D`.
+Next.js 16 (App Router, route handlers, `standalone` output) · React 19 · TypeScript ·
+Tailwind CSS 4 · PostgreSQL 18 · Drizzle ORM · zod · argon2id · Vitest.
+
+- The same pure reducer (`lib/model.ts`) runs in the browser (instant UI) and on the
+  server (`lib/server/repo.ts`, inside a transaction that locks the user's row).
+- Every request is validated with zod (`lib/validation.ts`); messages in Portuguese.
+- Sessions: random token in an `HttpOnly`/`SameSite=Lax` cookie, only its SHA-256 in the
+  database; login rate limit; same-origin check on every write; CSP and security headers.
+- The wheel is SVG generated from polar geometry (`lib/geometry.ts`); the PNG export
+  reuses the same paths via `Path2D`.
 
 ## Running (Docker only, nothing installed on the host)
 
+First time:
+
+```bash
+cp .env.example .env    # then set POSTGRES_PASSWORD (e.g. openssl rand -hex 24)
+docker compose run --rm dev npm install
+docker compose up -d dev                                       # database + dev server; migrations run on start
+docker compose exec dev npm run user:set -- you@example.com    # create your user (asks for the password)
+```
+
 | Task | Command |
 |---|---|
-| Install dependencies (first time, or after editing `package.json`) | `docker compose run --rm dev npm install` |
-| Dev server | `docker compose up dev` → http://localhost:3100 |
+| Dev server (+ PostgreSQL) | `docker compose up dev` → http://localhost:3110 |
+| Tests (Vitest, uses the real database) | `docker compose run --rm dev npm test` |
 | Lint / build | `docker compose run --rm dev npm run lint` · `docker compose run --rm dev npm run build` |
+| New migration after editing `lib/server/schema.ts` | `docker compose run --rm --no-deps dev npm run db:generate` |
+| Create user / change password | `docker compose run --rm dev npm run user:set -- you@example.com` |
 | Add a package | `docker compose run --rm dev npm install <package>` |
-| Production preview (nginx, PWA, offline) | `docker compose --profile prod up --build prod` → http://localhost:8080 |
+| Production preview (Node standalone, read-only container) | `docker compose --profile prod up --build prod` → http://localhost:8080 |
 | Documentation (MkDocs, live) | `docker compose --profile docs up docs` → http://localhost:8100 |
 | Documentation (static build into `site/`) | `docker compose --profile docs run --rm docs build --strict` |
 | Stop everything | `docker compose --profile prod --profile docs down` |
@@ -37,25 +55,30 @@ Notes:
 
 - `node_modules` lives in a Docker volume. Docker leaves an empty, root-owned
   `node_modules/` folder in the project as the mount point; it is git-ignored.
-- Both services use host networking (on Fedora, firewalld resets connections
-  through Docker's port proxy). Change the dev port with `LOOP_DEV_PORT=3200`.
-  The dev server listens on all interfaces, so you can open it from a phone on
-  the same Wi-Fi (`http://<pc-ip>:3100`); installing the PWA needs HTTPS.
+- Every service (and the image build) uses host networking: on Fedora, firewalld
+  resets connections through Docker's bridge. PostgreSQL and the production preview
+  listen on 127.0.0.1 only. Ports are set in `.env`.
+- Installing the PWA needs HTTPS (or localhost).
 
 ## Documentation
 
 Full documentation (in Portuguese) lives in `docs/` and is built with MkDocs + Material:
 a **user guide** (install, daily use, history, backup, FAQ) and **technical docs**
-(Docker setup, architecture, data model, state, wheel geometry, PNG export, PWA,
-build/deploy, tests and design decisions).
+(Docker setup, architecture, database/API/login, data model, state, wheel geometry,
+PNG export, PWA, build/deploy, tests and design decisions).
 
 ## Project layout
 
 ```
-app/          routes: / (today), /mes, /historico, /ajustes, manifest, icons
-components/   screens, HabitWheel (SVG), DaySheet, board panels
-lib/          types, dates, geometry, stats, reducer, store, PNG export
-public/sw.js  service worker (pre-caches pages and assets)
+app/          routes: / (today), /mes, /historico, /ajustes, /login, manifest, icons
+app/api/      REST API: auth/{login,logout,me}, data, actions, backup
+components/   screens, HabitWheel (SVG), DaySheet, board panels, sync badge
+lib/          types, dates, geometry, stats, reducer, validation, store, PNG export
+lib/server/   server only: schema (Drizzle), db, repo, auth, http helpers, migrations
+drizzle/      SQL migrations (applied automatically when the server starts)
+scripts/      set-user.mjs (create the user / change the password)
+proxy.ts      no session cookie → /login
+public/sw.js  service worker (pre-caches pages and assets, never /api)
 docs/         MkDocs documentation (mkdocs.yml at the root)
 ```
 

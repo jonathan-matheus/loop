@@ -1,42 +1,48 @@
 # Testes
 
-## Situação atual
+## Automatizados (Vitest)
 
-**Ainda não há testes automatizados.** O MVP foi verificado manualmente, com lint e build:
+```bash
+docker compose run --rm dev npm test
+```
 
-- [x] `npm run lint` e `npm run build` sem erros
+Rodam no container, e os de banco usam o PostgreSQL de verdade do `compose.yaml` (com um usuário descartável,
+apagado no fim). Sem `DATABASE_URL`, os testes de banco são pulados.
+
+| Arquivo | O que cobre |
+|---|---|
+| `lib/model.test.ts` | ciclo `— → ✓ → ✗ → —`; `addHabit` usa o id da ação e ignora id repetido; só o mês alterado ganha objeto novo; mês novo herda a lista |
+| `lib/validation.test.ts` | backup válido; campos que faltam são completados; nome de hábito que não é texto, dia 31 em novembro, hábito inexistente, mês 13 e 9 hábitos são recusados; ações com tipo desconhecido, 29/02/2027 e texto grande demais são recusadas |
+| `lib/server/repo.test.ts` | uma sequência de ações gravada no banco e lida de volta é igual ao que o reducer calcula; `replaceAll` apaga meses que não estão no backup; 8 ações simultâneas do mesmo usuário não se perdem |
+
+## Verificado na mão (versão com banco, dez/2026)
+
+- [x] `npm test` (16 testes), `npm run lint`, `tsc --noEmit` sem erros
 - [x] `npm audit --omit=dev`: 0 vulnerabilidades
-- [x] Marcar ✓/✗ na tela Hoje e recarregar: as marcações continuam
-- [x] Roda com 30 fatias em novembro/2026 e 28 em fevereiro/2027
-- [x] Dias futuros não aceitam clique
-- [x] Mês novo herda os hábitos, com as marcações zeradas
-- [x] Porcentagens e sequências do Histórico batem com os dados
-- [x] Backup: exportar, apagar o `localStorage`, importar e conferir que tudo voltou; arquivo inválido recusado
-- [x] PNG de 1080 × 1350
-- [x] Prévia de produção: manifest com MIME correto, service worker ativo, app abre com o servidor parado
+- [x] Sem cookie, `/` redireciona para `/login`; logado, `/login` redireciona para `/`
+- [x] API: `401` sem sessão; `403` com `Origin` de outro site; `400` para dia 32, backup com nome de hábito que não é texto e corpo de 2 MB
+- [x] Força bruta: 5 senhas erradas para o mesmo e-mail → `429`
+- [x] Cookie `HttpOnly`, `SameSite=Lax` e (em produção) `Secure`; cookie forjado → `401` e o cookie é apagado
+- [x] Formulário de login enviado sem JavaScript: `POST` com redirecionamento `303`, senha fora da URL
+- [x] Marcar, adicionar hábito e mudar a frase na tela; recarregar; conferir no `psql`
+- [x] Digitar a frase inteira gera **uma** requisição
+- [x] Aviso de dados antigos (`loop:v1`) aparece e apaga quando pedido
+- [x] Sair apaga a sessão e a cópia local; o cookie não é visível ao JavaScript
+- [x] Imagem de produção num banco vazio: as migrações criam as 6 tabelas sozinhas; processo como `node`; container somente leitura
+- [x] Produção: cabeçalhos de segurança presentes, `/_next/static` com `max-age=31536000, immutable`, roda renderizada com a CSP ativa
+- [x] Service worker ativo, sem `/api` nem `/login` no cache
 - [ ] Teste num celular de verdade (instalação e compartilhamento), que depende da publicação com HTTPS
 
 ## Roteiro manual
 
 Use antes de cada versão, com `docker compose up dev`:
 
-1. **Ajustes:** adicione 3 hábitos, renomeie um, mude a ordem, remova um.
-2. **Hoje:** toque três vezes num hábito e confira — → ✓ → ✗ → —. Recarregue a página.
-3. **Mês:** clique numa casa de um dia passado; clique num dia futuro (nada acontece); clique no número de um dia (abre a janela).
-4. Avance até um mês sem dados: a lista de hábitos aparece e a roda está vazia.
-5. **Exportar imagem** e abra o PNG.
-6. **Histórico:** confira a % de um hábito na mão (feitos ÷ dias até hoje).
-7. **Backup:** exporte, limpe os dados do site no navegador, importe.
-
-## Próximo passo sugerido
-
-As funções de `lib/` são puras e são as melhores candidatas a testes unitários com **Vitest** (rodando no container):
-
-| Função | Casos |
-|---|---|
-| `daysInMonth` | fevereiro bissexto (2028) e não bissexto; meses de 30 e 31 dias |
-| `elapsedDays` | mês passado, atual e futuro |
-| `reducer` | ciclo de `cycleMark`; limite de 8 hábitos; `removeHabit` apaga as marcações; mês herdado ao gravar |
-| `streak` | hoje sem marcação; sequência atravessando o mês; quebra por `fail` |
-| `validateBackup` | backup válido, versão errada, chave de mês inválida |
-| `sectorPath` | flag de arco grande; casa do dia 1 começa em (200, 28) |
+1. **Login:** senha errada mostra o erro; senha certa abre a tela Hoje.
+2. **Ajustes:** adicione 3 hábitos, renomeie um, mude a ordem, remova um.
+3. **Hoje:** toque três vezes num hábito e confira — → ✓ → ✗ → —. Recarregue a página.
+4. **Mês:** clique numa casa de um dia passado; clique num dia futuro (nada acontece); clique no número de um dia (abre a janela).
+5. Avance até um mês sem dados: a lista de hábitos aparece e a roda está vazia.
+6. **Exportar imagem** e abra o PNG.
+7. **Histórico:** confira a % de um hábito na mão (feitos ÷ dias até hoje).
+8. **Backup:** exporte, importe (aparece a confirmação), confira que tudo voltou.
+9. **Offline:** com a prévia de produção, pare o servidor e recarregue: os dados aparecem e o selo diz "só leitura".

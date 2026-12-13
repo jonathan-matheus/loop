@@ -2,17 +2,33 @@
 
 Registro curto do que foi decidido e por quê, para não reabrir a discussão sem motivo novo.
 
-### Next.js com export estático, sem back-end
-**Por quê:** é o framework que o autor vai estudar (curso de Next.js na Origamid), e o MVP não precisa de servidor:
-os dados são pessoais e cabem no aparelho. **Custo:** sem sincronização entre aparelhos; o backup em JSON cobre isso por enquanto.
+### PostgreSQL, com o servidor como fonte única (dez/2026)
+**Por quê:** ter backup de verdade e, no futuro, sincronizar com outros apps e aparelhos. PostgreSQL é o padrão de
+mercado e o mesmo banco que já roda na VPS. **Escolhido em vez de** offline-first com sincronização: mais simples,
+sem conflitos para resolver. **Custo:** sem internet o app só mostra os dados (não marca).
+
+### API dentro do Next.js (route handlers)
+**Por quê:** um container só para o app; a API REST serve às telas e a outros apps. **Escolhido em vez de** uma API
+separada (Hono/Fastify), que teria mais peças para manter.
+
+### Um usuário, com login por e-mail e senha
+**Por quê:** o app é pessoal, mas os dados agora ficam num servidor na internet. Todas as tabelas já têm `user_id`
+para virar multiusuário sem migração dolorosa. Não há cadastro pela tela: o usuário é criado por script.
+
+### O mesmo reducer no navegador e no servidor
+**Por quê:** a regra de negócio fica num lugar só; a tela atualiza na hora e o servidor chega ao mesmo resultado.
+Por isso o id de um hábito novo nasce no navegador e vai dentro da ação.
+
+### ~~Next.js com export estático, sem back-end~~ (substituída em dez/2026)
+Valeu no MVP: os dados eram pessoais e cabiam no aparelho. Substituída pela versão com banco, acima.
 
 ### Tudo em Docker
 **Por quê:** nada instalado na máquina de desenvolvimento. **Custo:** primeira instalação mais lenta, a pasta `node_modules/` vazia
 de ponto de montagem e a rede `host` (ver [Ambiente](ambiente.md#por-que-network_mode-host)).
 
-### `localStorage` em vez de IndexedDB
-**Por quê:** os dados de um ano inteiro têm poucos KB; a API é síncrona e simples. **Quando rever:** se entrar foto, anexo ou
-anos de histórico com muitos hábitos.
+### `localStorage` só como cópia para ver offline
+**Por quê:** os dados de um ano inteiro têm poucos KB; a API é síncrona e simples. Desde a versão com banco, guarda apenas
+a última cópia vinda do servidor (`loop:cache`), nunca a versão oficial.
 
 ### Store externo com `useSyncExternalStore`, sem biblioteca
 **Por quê:** React puro (material de estudo), sem efeito colateral na renderização e sem erro de hidratação. Ver [Estado](estado.md).

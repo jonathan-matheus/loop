@@ -26,17 +26,21 @@ A frase sobre disciplina aparece embaixo do quadro e na imagem exportada. Escrev
 
 ## Backup
 
-!!! danger "Os dados ficam só neste aparelho"
-    O Loop não tem conta nem nuvem. Se você limpar os dados do navegador, desinstalar o app ou trocar de celular
-    sem backup, **perde o histórico**.
+Os dados ficam salvos no **servidor do Loop**, então trocar de celular ou limpar o navegador não apaga nada:
+basta entrar de novo com o seu e-mail e senha. O backup é uma cópia extra, guardada por você.
 
-- **Exportar backup (.json)** baixa um arquivo `loop-backup-AAAA-MM-DD.json` com tudo: meses, hábitos, marcações, observações, metas e a frase.
-  Guarde no Google Drive, no e-mail ou onde preferir. Faça isso uma vez por mês, por exemplo junto com o fechamento do mês.
-- **Importar backup** lê esse arquivo e **substitui tudo** o que está no aparelho pelo conteúdo do backup.
-  Se o arquivo não for um backup do Loop, aparece "Arquivo não é um backup do Loop." e nada é alterado.
+- **Exportar backup (.json)** baixa um arquivo `loop-backup-AAAA-MM-DD.json` com tudo: meses, hábitos, marcações,
+  observações, metas e a frase. Guarde no Google Drive, no e-mail ou onde preferir.
+- **Importar backup** lê esse arquivo, mostra quantos meses ele tem e pede confirmação. Confirmando, **substitui tudo**
+  o que está no servidor pelo conteúdo do backup. Se o arquivo não for um backup do Loop, ou estiver com algum dado
+  errado, aparece o motivo e nada é alterado.
 
-### Trocar de celular
+### Dados da versão antiga
 
-1. No celular antigo: **Ajustes → Exportar backup**.
-2. Mande o arquivo para o celular novo (Drive, WhatsApp, e-mail).
-3. No celular novo: abra o Loop, **Ajustes → Importar backup** e escolha o arquivo.
+Se este aparelho usou o Loop antes do login, aparece um aviso no topo. Com o servidor ainda vazio, toque em
+**Enviar para o servidor**. Se o servidor já tiver dados, nada é misturado: baixe o arquivo e, se quiser,
+importe-o aqui.
+
+## Conta
+
+Mostra o e-mail com que você entrou e o botão **Sair**. Sair encerra a sessão neste aparelho e apaga a cópia local.

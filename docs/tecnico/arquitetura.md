@@ -3,14 +3,18 @@
 ## Rotas e telas
 
 Cada `app/**/page.tsx` é um **server component** mínimo que só define o `<title>` e renderiza uma tela.
-As telas (`components/*Screen.tsx`) são **client components** (`"use client"`), porque leem o `localStorage`.
+As telas (`components/*Screen.tsx`) são **client components** (`"use client"`): buscam os dados na API pelo store.
 
-| Rota | Tela | Arquivo gerado no build |
-|---|---|---|
-| `/` | `TodayScreen` | `out/index.html` |
-| `/mes` | `MonthScreen` | `out/mes.html` |
-| `/historico` | `HistoryScreen` | `out/historico.html` |
-| `/ajustes` | `SettingsScreen` | `out/ajustes.html` |
+| Rota | Tela |
+|---|---|
+| `/` | `TodayScreen` |
+| `/mes` | `MonthScreen` |
+| `/historico` | `HistoryScreen` |
+| `/ajustes` | `SettingsScreen` |
+| `/login` | `LoginScreen` |
+
+Todas são pré-renderizadas no build (HTML estático). Antes delas, o `proxy.ts` manda para `/login` quem não tem o
+cookie de sessão.
 
 O `layout.tsx` carrega as fontes (Geist para o texto e Permanent Marker para a letra de pincel do quadro),
 a `TabBar` fixa embaixo e o componente que registra o service worker.
@@ -23,22 +27,26 @@ sequenceDiagram
   participant T as TodayScreen
   participant St as store.ts
   participant M as model.ts (reducer)
-  participant LS as localStorage
+  participant API as POST /api/actions
+  participant DB as PostgreSQL
   U->>T: toca em "Duolingo"
   T->>St: dispatch({type: "cycleMark", key: "2026-11", habitId, day: 7})
   St->>M: reducer(estadoAtual, ação)
   M-->>St: novo estado (imutável)
-  St->>LS: setItem("loop:v1", JSON)
-  St-->>T: avisa os assinantes → re-render
+  St-->>T: avisa os assinantes → re-render (na hora)
+  St->>API: { action } (fila, um por vez)
+  API->>API: valida (zod) e confere sessão e origem
+  API->>DB: transação: trava o usuário, aplica o mesmo reducer, grava o mês alterado
+  API-->>St: { ok: true }  (erro → recarrega do servidor e avisa)
 ```
 
 ## Primeira renderização (hidratação)
 
-O build roda no servidor, onde não existe `localStorage` nem "hoje". Por isso:
+O HTML é gerado no build, quando ainda não existem os dados do usuário nem "hoje". Por isso:
 
 1. O HTML estático sai com um **esqueleto** (`<Skeleton />`).
 2. No navegador, o React hidrata usando o *server snapshot* (`null`), igual ao HTML. Não há erro de hidratação.
-3. Logo em seguida o React lê o *client snapshot* (os dados reais) e renderiza a tela.
+3. O store busca `GET /api/data`; quando chega, o React renderiza a tela com os dados reais.
 
 Todas as telas seguem o mesmo padrão:
 

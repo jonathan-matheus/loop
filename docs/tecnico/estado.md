@@ -1,11 +1,14 @@
-# Estado e persistência
+# Estado e sincronização
 
-Duas peças, separadas de propósito:
+Três peças, separadas de propósito:
 
-| Arquivo | O que tem | Depende do navegador? |
+| Arquivo | O que tem | Onde roda |
 |---|---|---|
-| `lib/model.ts` | O **reducer**: funções puras que recebem o estado e uma ação e devolvem o novo estado | Não, dá para testar em Node |
-| `lib/store.ts` | O **store**: guarda o estado em memória, grava no `localStorage` e avisa o React | Sim |
+| `lib/model.ts` | O **reducer**: funções puras que recebem o estado e uma ação e devolvem o novo estado | Navegador **e** servidor |
+| `lib/validation.ts` | Os **esquemas zod** de `AppData` e de cada ação, com os limites de tamanho | Navegador **e** servidor |
+| `lib/store.ts` | O **store** do navegador: carrega da API, aplica as ações na tela e envia para o servidor | Navegador |
+
+O servidor é a **fonte única** dos dados (ver [Banco, API e login](banco-e-api.md)).
 
 ## Ações
 
@@ -17,54 +20,73 @@ Toda mudança de dados passa por `dispatch(ação)`. Não existe outro caminho p
 | `setMark` | define a marca (ou `null` para apagar). Usada no `DaySheet` |
 | `setNotes` | texto das Observações |
 | `setGoalText` / `cycleGoal` | texto e status (`none` → `done` → `fail`) de uma Meta chave |
-| `addHabit` | adiciona com `newId()`; ignora nome vazio e o 9º hábito |
+| `addHabit` | adiciona com o `habitId` que vem na ação (criado no navegador com `newId()`); ignora nome vazio, id repetido e o 9º hábito |
 | `renameHabit` / `moveHabit` | renomeia; troca de posição com o vizinho |
 | `removeHabit` | tira da lista e apaga as marcações daquele hábito **no mês** |
 | `setMotto` | frase do rodapé |
 | `replaceAll` | troca tudo (importar backup) |
 
 Todas as ações de mês usam o helper `withMonth`, que resolve o mês (herdando a lista, se preciso), aplica a mudança
-e devolve um novo `AppData`, sem mutar o anterior.
+e devolve um novo `AppData`, sem mutar o anterior. Só o mês alterado ganha objeto novo: é isso que permite ao
+servidor gravar apenas os meses que mudaram.
 
 ## O store
 
-```ts
-let current: AppData | null = null;          // estado em memória
-const listeners = new Set<() => void>();
+| Momento | O que acontece |
+|---|---|
+| Primeira tela | `GET /api/data`. Sem sessão (`401`) → `/login` |
+| `dispatch(ação)` | aplica o reducer na tela **na hora** e põe a ação na fila de envio |
+| Fila | `POST /api/actions`, **uma de cada vez**, na ordem em que aconteceram |
+| Digitação | Observações, metas, nomes e frase são agrupados: só o último valor vai, 600 ms depois da última tecla |
+| Erro ao salvar | limpa a fila, recarrega do servidor (a tela volta ao que está gravado) e mostra o erro |
+| Sem internet | mostra a última cópia (`localStorage`, chave `loop:cache`) e **bloqueia mudanças** (só leitura) |
+| Voltar ao app | recarrega do servidor, para pegar o que mudou em outro aparelho |
+| Fechar a página | envia a digitação pendente com `fetch(…, { keepalive: true })` |
+| Sair | apaga a sessão e a cópia local |
 
+O componente `SyncStatus` mostra um selo no topo: "Salvando…", "Sem conexão · só leitura" ou o erro.
+
+```ts
 export function dispatch(action: Action) {
-  current = reducer(getSnapshot(), action);
-  save(current);                             // localStorage.setItem("loop:v1", …)
-  emit();                                    // re-render de quem usa useData()
+  current = reducer(current, action);   // a tela muda na hora
+  emit();
+  if (é digitação) agrupa e espera 600 ms;
+  else fila.push(action) → drain();      // POST /api/actions, um por vez
 }
 
 export function useData(): AppData | null {
-  return useSyncExternalStore(subscribe, getSnapshot, () => null);
+  return useSyncExternalStore(subscribe, () => current, () => null);
 }
 ```
 
 Por que `useSyncExternalStore` e não Context + `useReducer` com `useEffect`:
 
-- O `localStorage` é um **armazenamento externo** ao React; esse hook foi feito exatamente para isso.
+- Os dados vêm de fora do React (a API); esse hook foi feito exatamente para isso.
 - Evita o padrão "carregar no `useEffect` e chamar `setState`", que as regras novas do lint
   (`react-hooks/set-state-in-effect`) apontam como problema.
 - O terceiro argumento (`() => null`) resolve a hidratação: no servidor e na hidratação o valor é `null`.
 
-Outros detalhes:
-
-- `getSnapshot` carrega do `localStorage` **uma vez** e depois devolve sempre a mesma referência, até o próximo `dispatch`.
-- Se o JSON estiver corrompido ou o armazenamento bloqueado (modo privado), o app começa vazio em vez de quebrar.
-- O evento `storage` recarrega os dados quando **outra aba** do mesmo app muda alguma coisa.
+Na página `/login` o store **não** começa a carregar (um `401` ali recarregaria a página sem fim).
 
 ## Outros hooks
 
 | Hook | Devolve | Observação |
 |---|---|---|
+| `useSyncState()` | `loading`, `ready`, `saving`, `offline` ou `error` (com mensagem) | Usado pelo `SyncStatus` |
 | `useToday()` | `"AAAA-MM-DD"` (ou `""` no servidor) | Revalida a cada minuto e quando o app volta ao primeiro plano, para a virada do dia funcionar com o app aberto |
 | `useViewKey()` | mês mostrado em Mês, Ajustes e Histórico | Compartilhado entre as telas; o padrão é o mês atual. Muda com `setViewKey()` |
 
-## Backup
+## Validação
 
-`validateBackup(raw)` aceita um objeto com `version: 1` e `months` em que cada chave é `AAAA-MM` e cada mês tem
-`habits` (array) e `marks` (objeto). Completa `notes` e `keyGoals` que estiverem faltando. Qualquer outra coisa
-gera um erro com mensagem em português, que a tela de Ajustes mostra.
+`validateBackup(raw)` (em `lib/validation.ts`) confere **cada campo**: chaves `AAAA-MM`, até 8 hábitos com ids
+únicos, nomes com até 40 caracteres, marcações só de hábitos que existem e só em dias que existem no mês,
+5 metas, textos dentro dos limites (`LIMITS`). Completa `notes` e `keyGoals` que faltarem. Qualquer outra coisa
+gera um erro em português, que a tela de Ajustes mostra.
+
+Os mesmos limites estão no `maxLength` dos campos, então o usuário não consegue digitar algo que o servidor recusaria.
+
+## Dados da versão antiga
+
+Antes do banco, tudo ficava no `localStorage`, na chave `loop:v1`. Se essa chave ainda existir no aparelho,
+o componente `LegacyData` oferece **enviar para o servidor** (só quando o servidor ainda está vazio) ou
+**baixar o arquivo** e depois apagá-la. Nada é misturado automaticamente.

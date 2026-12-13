@@ -25,13 +25,14 @@ Registrado por `components/ServiceWorker.tsx` **só em produção** (`NODE_ENV =
 
 | Momento | O que faz |
 |---|---|
-| `install` | Baixa as 4 páginas, procura no HTML todos os `/_next/static/...` (JS, CSS, fontes) e guarda tudo no cache. Assim o app funciona offline **logo depois da primeira visita** |
+| `install` | Baixa as 4 páginas (ignora as que redirecionam para `/login`), procura no HTML todos os `/_next/static/...` (JS, CSS, fontes) e guarda tudo no cache. Assim o app funciona offline **logo depois da primeira visita** |
 | `activate` | Apaga caches de versões antigas e assume as abas abertas (`clients.claim`) |
-| navegação | **Rede primeiro**: tenta buscar a página nova; offline, usa a cópia do cache |
+| navegação | **Rede primeiro**: tenta buscar a página nova; offline, usa a cópia do cache. Só guarda respostas `200` que não foram redirecionadas, e nunca o `/login` |
+| `/api/*` | **Nunca** passa pelo cache do service worker: os dados vêm sempre do servidor (a cópia offline fica no store, em `loop:cache`) |
 | demais arquivos | **Cache primeiro**: os arquivos de `/_next/static` têm hash no nome, então nunca mudam |
 
 !!! warning "Ao mudar o service worker, troque a versão do cache"
-    `const CACHE = "loop-v2";`. Mudar o nome faz o `activate` limpar o cache antigo.
+    `const CACHE = "loop-v3";`. Mudar o nome faz o `activate` limpar o cache antigo.
 
 ## Requisitos para instalar
 
@@ -39,4 +40,4 @@ Registrado por `components/ServiceWorker.tsx` **só em produção** (`NODE_ENV =
 - Manifest válido com ícones de 192 e 512.
 - Service worker controlando a página.
 
-Pelo IP na rede local (`http://192.168.x.x:3100`) o app abre, mas não instala nem registra o service worker.
+Pelo IP na rede local (`http://192.168.x.x:3110`) o app abre, mas não instala nem registra o service worker.

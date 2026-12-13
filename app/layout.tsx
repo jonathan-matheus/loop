@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Permanent_Marker } from "next/font/google";
 import TabBar from "@/components/TabBar";
+import LegacyData from "@/components/LegacyData";
 import ServiceWorker from "@/components/ServiceWorker";
+import SyncStatus from "@/components/SyncStatus";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -28,8 +30,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="pt-BR" className={`${geistSans.variable} ${marker.variable} h-full antialiased`}>
       <body className="min-h-full font-sans">
         <div className="mx-auto w-full max-w-5xl px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-28">
+          <LegacyData />
           {children}
         </div>
+        <SyncStatus />
         <TabBar />
         <ServiceWorker />
       </body>

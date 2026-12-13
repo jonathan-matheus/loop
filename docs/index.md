@@ -38,6 +38,6 @@ se fechando, e você vê de longe onde a disciplina segurou e onde escapou.
 | | |
 |---|---|
 | **O que é** | Rastreador de hábitos mensal, inspirado num quadro branco mostrado num reel do Instagram |
-| **Onde roda** | No navegador do celular ou do computador; pode ser instalado como app (PWA) e funciona sem internet |
-| **Seus dados** | Ficam só no seu aparelho. Não há conta, login nem servidor |
+| **Onde roda** | No navegador do celular ou do computador; pode ser instalado como app (PWA) e abre sem internet (só leitura) |
+| **Seus dados** | Num banco de dados (PostgreSQL) no servidor, com login por e-mail e senha. Backup em arquivo a qualquer momento |
 | **Feito com** | Next.js 16, React 19, TypeScript e Tailwind CSS, tudo rodando em Docker |

@@ -1,8 +1,9 @@
 /* Loop service worker: makes the app open offline after the first visit.
  * Pages: network first, cached copy when offline.
- * Static files (JS, CSS, fonts, icons): cache first, they have hashed names. */
+ * Static files (JS, CSS, fonts, icons): cache first, they have hashed names.
+ * /api/*: never cached here. */
 
-const CACHE = "loop-v2";
+const CACHE = "loop-v3";
 const PAGES = ["/", "/mes", "/historico", "/ajustes", "/manifest.webmanifest", "/pwa-192.png"];
 
 // Pre-cache every page plus the JS/CSS/font files they reference, so the
@@ -12,7 +13,7 @@ async function precache() {
   const assets = new Set(PAGES);
   for (const page of PAGES) {
     const res = await fetch(page, { cache: "no-cache" });
-    if (!res.ok) continue;
+    if (!res.ok || res.redirected) continue; // e.g. not logged in yet: sent to /login
     await cache.put(page, res.clone());
     const text = await res.text();
     for (const m of text.matchAll(/\/_next\/static\/[^"'\s)\\]+/g)) assets.add(m[0]);
@@ -38,13 +39,18 @@ self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
+  // Data and login always go to the network: the app keeps its own offline copy.
+  if (url.pathname.startsWith("/api/")) return;
 
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(request, copy));
+          // never keep error pages or a redirect to /login as the offline copy
+          if (res.ok && !res.redirected && url.pathname !== "/login") {
+            const copy = res.clone();
+            caches.open(CACHE).then((c) => c.put(request, copy));
+          }
           return res;
         })
         .catch(async () => (await caches.match(request, { ignoreSearch: true })) || caches.match("/")),

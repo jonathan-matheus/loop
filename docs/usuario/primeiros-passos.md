@@ -10,7 +10,8 @@ Abra o endereço do Loop no navegador do celular (Chrome no Android, Safari no i
 
 ## 2. Instalar na tela inicial
 
-Instalado, o Loop abre como um app comum, em tela cheia e sem a barra do navegador, e funciona **sem internet**.
+Instalado, o Loop abre como um app comum, em tela cheia e sem a barra do navegador. Na primeira vez, entre com
+o seu **e-mail e senha**; a sessão dura 30 dias e se renova sozinha enquanto você usa o app.
 
 === "Android (Chrome)"
 

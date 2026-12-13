@@ -1,0 +1,8 @@
+[Unit]
+Description=Backup diário do Loop de produção (banco)
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/root/loop/backup.sh

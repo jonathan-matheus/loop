@@ -31,9 +31,11 @@ export function resolveMonth(data: AppData, key: string): MonthData {
   };
 }
 
+/** New habit id. The browser creates it, so the server and the screen agree on it. */
 export function newId(): string {
   // crypto.randomUUID only exists on HTTPS/localhost, so keep a simple fallback.
-  return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID();
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
 }
 
 export type Action =
@@ -42,7 +44,7 @@ export type Action =
   | { type: "setNotes"; key: string; notes: string }
   | { type: "setGoalText"; key: string; index: number; text: string }
   | { type: "cycleGoal"; key: string; index: number }
-  | { type: "addHabit"; key: string; name: string }
+  | { type: "addHabit"; key: string; habitId: string; name: string }
   | { type: "renameHabit"; key: string; habitId: string; name: string }
   | { type: "moveHabit"; key: string; habitId: string; delta: -1 | 1 }
   | { type: "removeHabit"; key: string; habitId: string }
@@ -93,7 +95,9 @@ export function reducer(data: AppData, action: Action): AppData {
       const name = action.name.trim();
       if (!name) return data;
       return withMonth(data, action.key, (m) =>
-        m.habits.length >= MAX_HABITS ? m : { ...m, habits: [...m.habits, { id: newId(), name }] },
+        m.habits.length >= MAX_HABITS || m.habits.some((h) => h.id === action.habitId)
+          ? m
+          : { ...m, habits: [...m.habits, { id: action.habitId, name }] },
       );
     }
 
@@ -126,20 +130,4 @@ export function reducer(data: AppData, action: Action): AppData {
     case "replaceAll":
       return action.data;
   }
-}
-
-/** Accepts a parsed backup file and returns valid AppData, or throws. */
-export function validateBackup(raw: unknown): AppData {
-  const d = raw as Partial<AppData> | null;
-  if (!d || d.version !== 1 || typeof d.months !== "object" || d.months === null) {
-    throw new Error("Arquivo não é um backup do Loop.");
-  }
-  for (const [key, m] of Object.entries(d.months)) {
-    if (!/^\d{4}-\d{2}$/.test(key) || !Array.isArray(m.habits) || typeof m.marks !== "object") {
-      throw new Error(`Mês inválido no backup: ${key}`);
-    }
-    m.notes ??= "";
-    if (!Array.isArray(m.keyGoals) || m.keyGoals.length !== KEY_GOALS) m.keyGoals = emptyGoals();
-  }
-  return { version: 1, motto: typeof d.motto === "string" ? d.motto : DEFAULT_MOTTO, months: d.months };
 }

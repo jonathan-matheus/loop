@@ -1,0 +1,10 @@
+[Unit]
+Description=Backup diário do Loop às 03:20 (Maceió)
+
+[Timer]
+# Entre o do Ignitab (03:15) e o dos sites (03:30).
+OnCalendar=*-*-* 03:20:00 America/Maceio
+Persistent=true
+
+[Install]
+WantedBy=timers.target
