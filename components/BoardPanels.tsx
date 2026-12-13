@@ -28,36 +28,48 @@ export function Notes({ monthKey, month }: { monthKey: string; month: MonthData 
   );
 }
 
-/** "Metas chave": five boxes, each one —, ✓ or ✗ (tap to change). */
+/**
+ * "Metas chave": the month's five main goals. Each row is a text field to write
+ * the goal and a button for the result (—, ✓ or ✗; tap to change). Month only.
+ */
 export function KeyGoals({ monthKey, month }: { monthKey: string; month: MonthData }) {
+  const filled = month.keyGoals.filter((g) => g.text.trim()).length;
   return (
     <Card>
       <h2 className="board-bar">Metas chave</h2>
-      <ul className="grid grid-cols-5 divide-x divide-grid/25">
+      <ol className="divide-y divide-grid/25">
         {month.keyGoals.map((g, i) => {
           const look = GOAL_LOOK[g.status];
           return (
-            <li key={i} className="flex flex-col">
-              <button
-                type="button"
-                onClick={() => dispatch({ type: "cycleGoal", key: monthKey, index: i })}
-                aria-label={`Meta ${i + 1}${g.text ? ` (${g.text})` : ""}: ${look.label}. Toque para mudar.`}
-                className={`grid h-16 place-items-center font-marker text-4xl hover:bg-future/60 ${look.cls}`}
-              >
-                {look.text}
-              </button>
+            <li key={i} className="flex items-center gap-2 px-3 py-1.5">
+              <span className="w-4 shrink-0 text-xs font-bold text-ink-soft">{i + 1}.</span>
               <input
                 value={g.text}
                 maxLength={LIMITS.goalText}
                 onChange={(e) => dispatch({ type: "setGoalText", key: monthKey, index: i, text: e.target.value })}
-                placeholder={`Meta ${i + 1}`}
+                placeholder="Escreva uma meta do mês…"
                 aria-label={`Texto da meta ${i + 1}`}
-                className="w-full min-w-0 border-t border-grid/25 bg-transparent px-1.5 py-1.5 text-center text-xs outline-none placeholder:text-ink-soft/60"
+                className="min-w-0 flex-1 rounded-md border border-grid/40 bg-transparent px-2.5 py-2 text-sm outline-none placeholder:text-ink-soft/60 focus:border-done"
               />
+              <button
+                type="button"
+                onClick={() => dispatch({ type: "cycleGoal", key: monthKey, index: i })}
+                disabled={!g.text.trim() && g.status === "none"}
+                title={g.text.trim() ? "Toque para mudar: — sem resultado, ✓ cumprida, ✗ não cumprida" : "Escreva a meta primeiro"}
+                aria-label={`Meta ${i + 1}${g.text ? ` (${g.text})` : ""}: ${look.label}. Toque para mudar.`}
+                className={`grid size-10 shrink-0 place-items-center rounded-md border border-grid/40 font-marker text-2xl hover:bg-future/60 disabled:opacity-30 disabled:hover:bg-transparent ${look.cls}`}
+              >
+                {look.text}
+              </button>
             </li>
           );
         })}
-      </ul>
+      </ol>
+      <p className="px-3 pb-2 text-xs text-ink-soft">
+        {filled === 0
+          ? "Escreva até 5 metas para o mês. No fim do mês, marque ✓ cumprida ou ✗ não cumprida."
+          : `${filled} de 5 metas escritas · toque no quadradinho para marcar ✓ ou ✗.`}
+      </p>
     </Card>
   );
 }

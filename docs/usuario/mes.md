@@ -44,10 +44,14 @@ Campo livre para os resultados do mês, escrito em verde como no quadro. Exemplo
 
 ## Metas chave
 
-Cinco casas para as metas mais importantes do mês.
+Até cinco metas para o mês (só na roda do mês; a semana não tem metas).
 
-- Toque no símbolo para trocar: **—** (sem resultado) → <span class="feito">✓ cumprida</span> → <span class="falhou">✗ não cumprida</span> → **—**.
-- Embaixo do símbolo há um campo para escrever o nome da meta (opcional).
+1. **Escreva a meta** no campo da linha ("Escreva uma meta do mês…"). Salva sozinho enquanto você digita.
+2. **No fim do mês, marque o resultado** no quadradinho à direita: **—** (sem resultado) →
+   <span class="feito">✓ cumprida</span> → <span class="falhou">✗ não cumprida</span> → **—**.
+   O quadradinho só fica ativo depois que a meta tem texto.
+
+Cada mês tem as próprias metas: um mês novo começa com as cinco linhas em branco.
 
 ## Exportar imagem
 

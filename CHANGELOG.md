@@ -10,6 +10,13 @@ Versões no formato **MAJOR.MINOR.PATCH** ([SemVer](https://semver.org/lang/pt-B
 Cada versão é um commit na `main` com a tag `vX.Y.Z` (`git tag -a`), a versão no `package.json` e a imagem
 `loop:X.Y.Z` enviada para a VPS (`deploy/enviar.sh`).
 
+## [0.5.1] - 2026-12-13
+
+### Corrigido
+- **Metas chave** agora dá para cadastrar de verdade: cada meta é uma linha com um campo de texto visível
+  ("Escreva uma meta do mês…") e o botão do resultado (—, ✓, ✗) ao lado. Antes o campo era um texto minúsculo,
+  sem borda, que parecia só um rótulo. O botão do resultado fica desativado enquanto a meta não tem texto.
+
 ## [0.5.0] - 2026-12-13
 
 ### Adicionado
