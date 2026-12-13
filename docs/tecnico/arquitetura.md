@@ -8,6 +8,7 @@ As telas (`components/*Screen.tsx`) são **client components** (`"use client"`):
 | Rota | Tela |
 |---|---|
 | `/` | `TodayScreen` |
+| `/semana` | `WeekScreen` |
 | `/mes` | `MonthScreen` |
 | `/historico` | `HistoryScreen` |
 | `/ajustes` | `SettingsScreen` |
@@ -55,6 +56,19 @@ const data = useData();      // AppData | null
 const todayIso = useToday(); // "2026-11-07" | ""
 if (!data || !todayIso) return <Skeleton />;
 ```
+
+## Visão semanal
+
+`lib/week.ts` monta a grade da semana sem tocar no React (por isso tem testes próprios). Uma semana pode atravessar
+dois meses e cada mês tem a sua lista, então:
+
+- cada **linha** é um id de hábito; a ordem e o nome vêm do mês mais recente da semana, e hábitos que só existem no
+  mês anterior vêm depois;
+- cada **casa** procura o mês do seu dia (`resolveMonth`, que herda a lista de um mês ainda não usado) e fica em branco
+  (`available: false`) se o hábito não está naquele mês;
+- tocar numa casa despacha `cycleMark` com o mês **daquela casa**, então o servidor grava no mês certo.
+
+A semana começa na segunda; o número é o da ISO-8601 (a semana com a primeira quinta-feira do ano é a 1).
 
 ## Interação com a roda
 

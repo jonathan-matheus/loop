@@ -6,6 +6,7 @@ green means done, red means missed. Next to the wheel there is a free-text
 **Observations** box and five **Key goals** (✓ / ✗ / —).
 
 - **Today**: one big button per habit, tap to cycle — → ✓ → ✗.
+- **Week**: Monday-to-Sunday grid (habits × days), tap any past cell, weekly % per habit.
 - **Month**: the wheel (day 1 at 12 o'clock, 270° clockwise, up to 8 habits), observations, key goals and a motto. Export the board as a 1080×1350 PNG (share sheet on phones).
 - **History**: completion per month and per habit, plus current streaks.
 - **Settings**: habits of the month (a new month inherits last month's list), motto, JSON backup/restore.
@@ -70,7 +71,7 @@ PNG export, PWA, build/deploy, tests and design decisions).
 ## Project layout
 
 ```
-app/          routes: / (today), /mes, /historico, /ajustes, /login, manifest, icons
+app/          routes: / (today), /semana, /mes, /historico, /ajustes, /login, manifest, icons
 app/api/      REST API: auth/{login,logout,me}, data, actions, backup
 components/   screens, HabitWheel (SVG), DaySheet, board panels, sync badge
 lib/          types, dates, geometry, stats, reducer, validation, store, PNG export

@@ -3,8 +3,8 @@
  * Static files (JS, CSS, fonts, icons): cache first, they have hashed names.
  * /api/*: never cached here. */
 
-const CACHE = "loop-v3";
-const PAGES = ["/", "/mes", "/historico", "/ajustes", "/manifest.webmanifest", "/pwa-192.png"];
+const CACHE = "loop-v4";
+const PAGES = ["/", "/semana", "/mes", "/historico", "/ajustes", "/manifest.webmanifest", "/pwa-192.png"];
 
 // Pre-cache every page plus the JS/CSS/font files they reference, so the
 // app works offline right after the first visit.

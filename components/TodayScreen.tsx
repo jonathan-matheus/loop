@@ -76,7 +76,10 @@ export default function TodayScreen() {
         </ul>
       )}
 
-      <p className="mt-6 text-center text-sm">
+      <p className="mt-6 flex justify-center gap-6 text-sm">
+        <Link href="/semana" className="font-semibold text-done underline-offset-4 hover:underline">
+          Ver a semana →
+        </Link>
         <Link href="/mes" className="font-semibold text-done underline-offset-4 hover:underline">
           Ver a roda do mês →
         </Link>

@@ -13,11 +13,12 @@ apagado no fim). Sem `DATABASE_URL`, os testes de banco são pulados.
 |---|---|
 | `lib/model.test.ts` | ciclo `— → ✓ → ✗ → —`; `addHabit` usa o id da ação e ignora id repetido; só o mês alterado ganha objeto novo; mês novo herda a lista |
 | `lib/validation.test.ts` | backup válido; campos que faltam são completados; nome de hábito que não é texto, dia 31 em novembro, hábito inexistente, mês 13 e 9 hábitos são recusados; ações com tipo desconhecido, 29/02/2027 e texto grande demais são recusadas |
+| `lib/week.test.ts` | semana começa na segunda (atravessando mês e ano); soma de dias com fevereiro bissexto; número ISO (inclusive a semana 53 de 2026); rótulos; % só até hoje; semana entre dois meses com listas diferentes; mês não usado herda a lista |
 | `lib/server/repo.test.ts` | uma sequência de ações gravada no banco e lida de volta é igual ao que o reducer calcula; `replaceAll` apaga meses que não estão no backup; 8 ações simultâneas do mesmo usuário não se perdem |
 
 ## Verificado na mão (versão com banco, dez/2026)
 
-- [x] `npm test` (16 testes), `npm run lint`, `tsc --noEmit` sem erros
+- [x] `npm test` (23 testes desde a v0.3.0), `npm run lint`, `tsc --noEmit` sem erros
 - [x] `npm audit --omit=dev`: 0 vulnerabilidades
 - [x] Sem cookie, `/` redireciona para `/login`; logado, `/login` redireciona para `/`
 - [x] API: `401` sem sessão; `403` com `Origin` de outro site; `400` para dia 32, backup com nome de hábito que não é texto e corpo de 2 MB
@@ -39,10 +40,11 @@ Use antes de cada versão, com `docker compose up dev`:
 
 1. **Login:** senha errada mostra o erro; senha certa abre a tela Hoje.
 2. **Ajustes:** adicione 3 hábitos, renomeie um, mude a ordem, remova um.
-3. **Hoje:** toque três vezes num hábito e confira — → ✓ → ✗ → —. Recarregue a página.
-4. **Mês:** clique numa casa de um dia passado; clique num dia futuro (nada acontece); clique no número de um dia (abre a janela).
-5. Avance até um mês sem dados: a lista de hábitos aparece e a roda está vazia.
-6. **Exportar imagem** e abra o PNG.
-7. **Histórico:** confira a % de um hábito na mão (feitos ÷ dias até hoje).
-8. **Backup:** exporte, importe (aparece a confirmação), confira que tudo voltou.
-9. **Offline:** com a prévia de produção, pare o servidor e recarregue: os dados aparecem e o selo diz "só leitura".
+3. **Semana:** toque numa casa de um dia passado; vá para uma semana que atravessa o mês; confira que dias futuros não aceitam toque.
+4. **Hoje:** toque três vezes num hábito e confira — → ✓ → ✗ → —. Recarregue a página.
+5. **Mês:** clique numa casa de um dia passado; clique num dia futuro (nada acontece); clique no número de um dia (abre a janela).
+6. Avance até um mês sem dados: a lista de hábitos aparece e a roda está vazia.
+7. **Exportar imagem** e abra o PNG.
+8. **Histórico:** confira a % de um hábito na mão (feitos ÷ dias até hoje).
+9. **Backup:** exporte, importe (aparece a confirmação), confira que tudo voltou.
+10. **Offline:** com a prévia de produção, pare o servidor e recarregue: os dados aparecem e o selo diz "só leitura".
