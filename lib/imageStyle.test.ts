@@ -44,6 +44,7 @@ describe("cores", () => {
     const p = paletteOf({ ...DEFAULT_STYLE, template: id });
     expect(contrast(p.ink, p.bg)).toBeGreaterThanOrEqual(4.5); // WCAG AA
     expect(contrast(p.accentInk, p.accent)).toBeGreaterThanOrEqual(4.5);
+    if (!TEMPLATE_INFO[id].photo) expect(contrast(p.accentText, p.bg)).toBeGreaterThanOrEqual(3);
     // feito e falhou se distinguem da casa vazia
     expect(contrast(p.done, p.cell)).toBeGreaterThan(1.8);
     expect(contrast(p.fail, p.cell)).toBeGreaterThan(1.4);
@@ -83,5 +84,40 @@ describe("layoutFor", () => {
 
   it("sem painéis, a roda cresce", () => {
     expect(layoutFor("feed", { panels: 0, motto: false, footer: false }).wheel.w).toBeGreaterThan(layoutFor("feed", all).wheel.w);
+  });
+});
+
+describe("foto de fundo", () => {
+  it("cobre a imagem inteira em qualquer proporção", async () => {
+    const { photoRect } = await import("./imageStyle");
+    for (const photo of [{ w: 4000, h: 3000 }, { w: 1080, h: 1920 }, { w: 500, h: 500 }]) {
+      for (const canvas of [{ w: 1080, h: 1350 }, { w: 1080, h: 1920 }]) {
+        const r = photoRect(photo, canvas, { zoom: 1, x: 50, y: 50 });
+        expect(r.x).toBeLessThanOrEqual(0.001);
+        expect(r.y).toBeLessThanOrEqual(0.001);
+        expect(r.x + r.w).toBeGreaterThanOrEqual(canvas.w - 0.001);
+        expect(r.y + r.h).toBeGreaterThanOrEqual(canvas.h - 0.001);
+      }
+    }
+  });
+
+  it("posição 0 encosta à esquerda/em cima; 100 à direita/embaixo; zoom aumenta", async () => {
+    const { photoRect } = await import("./imageStyle");
+    const photo = { w: 4000, h: 3000 };
+    const canvas = { w: 1080, h: 1350 };
+    expect(photoRect(photo, canvas, { zoom: 1, x: 0, y: 0 }).x).toBeCloseTo(0);
+    const right = photoRect(photo, canvas, { zoom: 1, x: 100, y: 0 });
+    expect(right.x + right.w).toBeCloseTo(canvas.w);
+    expect(photoRect(photo, canvas, { zoom: 2, x: 50, y: 50 }).w).toBeCloseTo(photoRect(photo, canvas, { zoom: 1, x: 50, y: 50 }).w * 2);
+  });
+
+  it("ajustes da foto inválidos voltam ao padrão", () => {
+    expect(readImageStyle({ photo: { zoom: 9, x: -5, dim: 99, corner: "meio" } }).photo).toEqual({
+      zoom: 1,
+      x: 50,
+      y: 50,
+      dim: 25,
+      corner: "bl",
+    });
   });
 });

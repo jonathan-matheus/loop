@@ -7,7 +7,7 @@ import { z } from "zod";
  * Pure (no DOM): the canvas drawing is in lib/exportImage.ts.
  */
 
-export const TEMPLATES = ["quadro", "noite", "vibrante", "editorial"] as const;
+export const TEMPLATES = ["quadro", "noite", "vibrante", "editorial", "pastel", "terminal", "treino", "roda", "adesivo"] as const;
 export type TemplateId = (typeof TEMPLATES)[number];
 
 export const FORMATS = {
@@ -28,7 +28,7 @@ export const COLOR_LABELS: Record<keyof Colors, string> = {
   fail: "Falhou",
 };
 
-export type FontRole = "marker" | "sans" | "condensed" | "serif";
+export type FontRole = "marker" | "sans" | "condensed" | "serif" | "mono";
 
 export type Template = {
   name: string;
@@ -38,8 +38,15 @@ export type Template = {
   display: FontRole;
   /** Habit names next to the wheel. */
   names: FontRole;
-  /** Panel look: dark title bar (paper board), rounded cards, flat color blocks or thin rules. */
-  panel: "bar" | "card" | "block" | "rule";
+  /** Panel look: dark title bar (paper board), rounded cards, flat color blocks, thin rules or a terminal box. */
+  panel: "bar" | "card" | "block" | "rule" | "term";
+  /**
+   * Photo templates (like a runner's post after a race): the user's photo fills the
+   * image and the numbers go on top. `treino` = big numbers over a dark gradient at
+   * the bottom; `roda` = big see-through wheel in the middle; `adesivo` = a small
+   * transparent block in one corner, like Strava's sticker.
+   */
+  photo?: "treino" | "roda" | "adesivo";
   uppercaseTitle: boolean;
   align: "left" | "center";
 };
@@ -85,6 +92,83 @@ export const TEMPLATE_INFO: Record<TemplateId, Template> = {
     uppercaseTitle: false,
     align: "center",
   },
+  pastel: {
+    name: "Pastel",
+    hint: "Lilás, menta e pêssego, cartões arredondados.",
+    colors: { bg: "#f4effc", ink: "#2d2a4a", accent: "#ffb59e", done: "#5cbf94", fail: "#ee7d96" },
+    display: "sans",
+    names: "sans",
+    panel: "card",
+    uppercaseTitle: false,
+    align: "center",
+  },
+  terminal: {
+    name: "Terminal",
+    hint: "Fundo preto, letra monoespaçada e verde de terminal.",
+    colors: { bg: "#0a0e0b", ink: "#d8f5dc", accent: "#3dff7a", done: "#3dff7a", fail: "#ff5f56" },
+    display: "mono",
+    names: "mono",
+    panel: "term",
+    uppercaseTitle: false,
+    align: "left",
+  },
+  treino: {
+    name: "Foto · Treino",
+    hint: "Sua foto com os números grandes embaixo, como post de corrida.",
+    colors: { bg: "#243b55", ink: "#ffffff", accent: "#fc5200", done: "#39d98a", fail: "#ff4d6d" },
+    display: "condensed",
+    names: "sans",
+    panel: "card",
+    uppercaseTitle: true,
+    align: "left",
+    photo: "treino",
+  },
+  roda: {
+    name: "Foto · Roda",
+    hint: "Sua foto escurecida com a roda em vidro no meio.",
+    colors: { bg: "#1f2b3a", ink: "#ffffff", accent: "#c6ff3d", done: "#39d98a", fail: "#ff4d6d" },
+    display: "sans",
+    names: "sans",
+    panel: "card",
+    uppercaseTitle: false,
+    align: "center",
+    photo: "roda",
+  },
+  adesivo: {
+    name: "Foto · Adesivo",
+    hint: "Foto limpa e um adesivo pequeno com a roda num canto.",
+    colors: { bg: "#3a4a3f", ink: "#ffffff", accent: "#ffffff", done: "#39d98a", fail: "#ff4d6d" },
+    display: "condensed",
+    names: "sans",
+    panel: "card",
+    uppercaseTitle: true,
+    align: "left",
+    photo: "adesivo",
+  },
+};
+
+export const isPhotoTemplate = (id: TemplateId) => Boolean(TEMPLATE_INFO[id].photo);
+
+export const CORNERS = ["bl", "br", "tl", "tr"] as const;
+export type Corner = (typeof CORNERS)[number];
+export const CORNER_LABELS: Record<Corner, string> = {
+  bl: "Embaixo à esquerda",
+  br: "Embaixo à direita",
+  tl: "Em cima à esquerda",
+  tr: "Em cima à direita",
+};
+
+/** How the photo sits in the image. The photo itself stays on the device (lib/photo.ts). */
+export type PhotoOptions = {
+  /** 1 = fills the image (cover); up to 3. */
+  zoom: number;
+  /** Focus point, 0–100 % of the photo (50/50 = center). */
+  x: number;
+  y: number;
+  /** How much to darken the photo, 0–80 %. */
+  dim: number;
+  /** Where the sticker goes (template Adesivo). */
+  corner: Corner;
 };
 
 export type ShowOptions = {
@@ -108,6 +192,7 @@ export type ImageStyle = {
   title: string;
   handle: string;
   show: ShowOptions;
+  photo: PhotoOptions;
 };
 
 export const IMAGE_LIMITS = { title: 40, handle: 30 };
@@ -119,6 +204,7 @@ export const DEFAULT_STYLE: ImageStyle = {
   title: "",
   handle: "",
   show: { stat: true, notes: true, goals: true, summary: true, motto: true, handle: true },
+  photo: { zoom: 1, x: 50, y: 50, dim: 25, corner: "bl" },
 };
 
 const hex = z.string().regex(/^#[0-9a-f]{6}$/i);
@@ -142,6 +228,15 @@ export const imageStyleSchema = z.object({
       handle: z.boolean().catch(true),
     })
     .catch(DEFAULT_STYLE.show),
+  photo: z
+    .object({
+      zoom: z.number().min(1).max(3).catch(1),
+      x: z.number().min(0).max(100).catch(50),
+      y: z.number().min(0).max(100).catch(50),
+      dim: z.number().min(0).max(80).catch(25),
+      corner: z.enum(CORNERS).catch("bl"),
+    })
+    .catch(DEFAULT_STYLE.photo),
 });
 
 /** Anything stored or imported becomes a valid style (unknown or broken fields fall back to the default). */
@@ -195,6 +290,8 @@ export type Palette = Colors & {
   surface: string;
   /** Text on the accent color. */
   accentInk: string;
+  /** The accent used as text color: darkened toward the ink when it is too faint on the background. */
+  accentText: string;
 };
 
 export function paletteOf(style: ImageStyle): Palette {
@@ -207,6 +304,7 @@ export function paletteOf(style: ImageStyle): Palette {
     future: mix(c.bg, c.ink, 0.1),
     surface: mix(c.bg, c.ink, 0.07),
     accentInk: readableOn(c.accent),
+    accentText: [0, 0.4, 0.6, 0.8].map((t) => mix(c.accent, c.ink, t)).find((x) => contrast(x, c.bg) >= 3) ?? c.ink,
   };
 }
 
@@ -230,6 +328,27 @@ export type Layout = {
  * bottom (Instagram draws its bars there); the feed keeps the side margins inside
  * the 3:4 crop of the profile grid.
  */
+/** Margins kept free in each format (Stories: Instagram's bars; feed: the 3:4 grid crop). */
+export function safeArea(format: FormatId): Box {
+  const { w, h } = FORMATS[format];
+  const side = format === "feed" ? 70 : 60;
+  const top = format === "story" ? 250 : 50;
+  const bottom = format === "story" ? 250 : 40;
+  return { x: side, y: top, w: w - side * 2, h: h - top - bottom };
+}
+
+/** Where the photo is drawn so it covers the image, with zoom and focus point. */
+export function photoRect(
+  photo: { w: number; h: number },
+  canvas: { w: number; h: number },
+  opts: Pick<PhotoOptions, "zoom" | "x" | "y">,
+): Box {
+  const scale = Math.max(canvas.w / photo.w, canvas.h / photo.h) * opts.zoom;
+  const w = photo.w * scale;
+  const h = photo.h * scale;
+  return { x: (canvas.w - w) * (opts.x / 100), y: (canvas.h - h) * (opts.y / 100), w, h };
+}
+
 export function layoutFor(
   format: FormatId,
   /** `panels`: how many lines the panels need (0 = no panels); they never grow past the format's room. */

@@ -26,6 +26,26 @@ type ImageStyle = {
   cor do texto sobre o destaque (preto ou branco, o que tiver mais contraste). Os testes conferem o contraste WCAG
   de cada modelo.
 
+## Modelos com foto
+
+Referência (pesquisa de 14/12/2026): o post do corredor depois da prova. O Strava gera um adesivo transparente com
+os números e o mapa para pôr sobre qualquer foto; apps como Run Story, Run Visuals e StatShot fazem cartões com foto
+de fundo; o conselho comum é **escurecer a foto** para o texto branco ficar legível e deixar os números grandes
+falarem. No Loop, a roda faz o papel do mapa do percurso.
+
+- `TEMPLATE_INFO[id].photo` = `treino`, `roda` ou `adesivo`; `renderPhotoTemplate` desenha a foto
+  (`photoRect`: cobre a imagem, com zoom e ponto de foco), escurece (`photo.dim`) e chama o desenho do modelo.
+- Sobre foto, `Ctx.glass` liga a **roda de vidro** (casas vazias brancas translúcidas) e a sombra nos textos.
+- Números: `wheelStats` conta também a **melhor sequência** de dias completos (`streak`).
+
+### Onde fica a foto
+
+`lib/photo.ts` guarda **um** arquivo no IndexedDB do navegador (`loop-fotos` / `fotos` / `fundo`). A foto **não vai
+ao servidor**: é pesada e pessoal, e o backup ficaria enorme. Ao escolher, `createImageBitmap(file,
+{ imageOrientation: "from-image" })` decodifica na orientação certa, um canvas reduz para no máximo 2160 px e grava
+de novo em JPEG, o que descarta os metadados (EXIF, GPS). Arquivos acima de 30 MB ou que não são imagem são
+recusados com mensagem. `usePhotoVersion` avisa a prévia quando a foto muda.
+
 ## Layout
 
 `layoutFor(formato, conteúdo)` empilha cabeçalho, roda, painéis, frase e rodapé. Os painéis têm a altura do conteúdo
@@ -50,14 +70,15 @@ A roda não é redesenhada do zero: as mesmas strings de `cellPath`/`dayWedgePat
 ## Fontes
 
 As fontes do `next/font` têm nomes gerados. O código lê o nome real das variáveis CSS (`--font-geist-sans`,
-`--font-marker`, `--font-condensed` = Anton, `--font-serif` = Fraunces) e espera a fonte carregar antes de desenhar.
+`--font-marker`, `--font-condensed` = Anton, `--font-serif` = Fraunces, `--font-geist-mono` = Geist Mono) e espera a
+fonte carregar antes de desenhar.
 
 !!! warning "Só a primeira família"
     A variável vem como `"Anton", "Anton Fallback"`. O alias "Fallback" nunca carrega; passado inteiro ao
     `document.fonts.load`, ele encerrava a espera antes da Anton chegar e a imagem saía numa serifa qualquer. Por
     isso o código carrega só a primeira família da lista.
 
-Anton e Fraunces são servidas pelo próprio app (a CSP continua `font-src 'self'`) e **não são pré-carregadas**: só
+Anton, Fraunces e Geist Mono são servidas pelo próprio app (a CSP continua `font-src 'self'`) e **não são pré-carregadas**: só
 baixam quando um modelo que usa uma delas é desenhado.
 
 ## Entrega

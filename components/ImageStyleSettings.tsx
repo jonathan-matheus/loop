@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { exportBoardImage, renderBoardImage, type ExportView } from "@/lib/exportImage";
 import {
   COLOR_KEYS,
   COLOR_LABELS,
+  CORNERS,
+  CORNER_LABELS,
   DEFAULT_STYLE,
   FORMATS,
   IMAGE_LIMITS,
@@ -12,8 +14,11 @@ import {
   TEMPLATE_INFO,
   type FormatId,
   type ImageStyle,
+  type PhotoOptions,
   type ShowOptions,
+  type TemplateId,
 } from "@/lib/imageStyle";
+import { loadPhoto, removePhoto, savePhoto, usePhotoVersion } from "@/lib/photo";
 import { dispatch } from "@/lib/store";
 import type { AppData } from "@/lib/types";
 import { weekStart } from "@/lib/week";
@@ -38,6 +43,22 @@ export default function ImageStyleSettings({ data, monthKey, todayIso }: { data:
   const [mode, setMode] = useState<"month" | "week">("month");
   const [preview, setPreview] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [photo, setPhoto] = useState<ImageBitmap | null>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const [savingPhoto, setSavingPhoto] = useState(false);
+  const photoVersion = usePhotoVersion();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const info = TEMPLATE_INFO[style.template];
+  const usesPhoto = Boolean(info.photo);
+
+  // the photo saved on this device (reloaded when it changes)
+  useEffect(() => {
+    let alive = true;
+    loadPhoto().then((b) => alive && setPhoto(b));
+    return () => {
+      alive = false;
+    };
+  }, [photoVersion]);
 
   const view: ExportView = mode === "week" ? { mode: "week", start: weekStart(todayIso) } : { mode: "month", key: monthKey };
   const viewKey = mode === "week" ? `w:${weekStart(todayIso)}` : `m:${monthKey}`;
@@ -47,7 +68,7 @@ export default function ImageStyleSettings({ data, monthKey, todayIso }: { data:
     let url: string | null = null;
     let cancelled = false;
     const timer = setTimeout(async () => {
-      const blob = await renderBoardImage(data, view, todayIso, style).catch(() => null);
+      const blob = await renderBoardImage(data, view, todayIso, style, { photo }).catch(() => null);
       if (cancelled || !blob) return;
       url = URL.createObjectURL(blob);
       setPreview(url);
@@ -59,9 +80,25 @@ export default function ImageStyleSettings({ data, monthKey, todayIso }: { data:
     };
     // `view` is rebuilt every render; viewKey says when it really changed
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, style, viewKey, todayIso]);
+  }, [data, style, viewKey, todayIso, photo]);
 
   const set = (change: Partial<ImageStyle>) => dispatch({ type: "setImageStyle", style: { ...style, ...change } });
+  const setPhotoOpt = (change: Partial<PhotoOptions>) => set({ photo: { ...style.photo, ...change } });
+
+  async function choosePhoto(file: File | undefined) {
+    if (!file) return;
+    setPhotoError(null);
+    setSavingPhoto(true);
+    try {
+      await savePhoto(file);
+      setPhotoOpt({ zoom: 1, x: 50, y: 50 }); // a new photo starts centered
+    } catch (err) {
+      setPhotoError(err instanceof Error ? err.message : "Não deu para usar esta foto.");
+    } finally {
+      setSavingPhoto(false);
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  }
   const colors = style.colors ?? TEMPLATE_INFO[style.template].colors;
   const { w, h } = FORMATS[style.format];
 
@@ -121,33 +158,139 @@ export default function ImageStyleSettings({ data, monthKey, todayIso }: { data:
         </div>
 
         {/* templates */}
-        <fieldset>
-          <legend className="mb-2 text-sm font-bold">Modelo</legend>
-          <div className="grid grid-cols-2 gap-2">
-            {TEMPLATES.map((id) => {
-              const info = TEMPLATE_INFO[id];
-              const on = style.template === id;
-              return (
+        {(
+          [
+            ["Sem foto", TEMPLATES.filter((id) => !TEMPLATE_INFO[id].photo)],
+            ["Com a sua foto de fundo", TEMPLATES.filter((id) => TEMPLATE_INFO[id].photo)],
+          ] as [string, TemplateId[]][]
+        ).map(([group, ids]) => (
+          <fieldset key={group}>
+            <legend className="mb-2 text-sm font-bold">Modelo · {group.toLowerCase()}</legend>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {ids.map((id) => {
+                const t = TEMPLATE_INFO[id];
+                const on = style.template === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => set({ template: id, colors: null })}
+                    className={`rounded-lg border p-2.5 text-left ${on ? "border-done ring-2 ring-done/40" : "border-grid/40 hover:bg-future/60"}`}
+                  >
+                    {t.photo ? (
+                      <span
+                        className="mb-2 flex h-7 items-end gap-1 overflow-hidden rounded p-1"
+                        aria-hidden
+                        style={{ background: `linear-gradient(135deg, ${t.colors.bg}, #0b0b0b)` }}
+                      >
+                        <span className="h-2 w-6 rounded-sm" style={{ background: t.colors.accent }} />
+                        <span className="h-3 w-3 rounded-full border-2" style={{ borderColor: t.colors.done }} />
+                      </span>
+                    ) : (
+                      <span className="mb-2 flex h-7 overflow-hidden rounded" aria-hidden>
+                        <span className="flex-[3]" style={{ background: t.colors.bg }} />
+                        <span className="flex-1" style={{ background: t.colors.accent }} />
+                        <span className="flex-1" style={{ background: t.colors.done }} />
+                        <span className="flex-1" style={{ background: t.colors.fail }} />
+                      </span>
+                    )}
+                    <span className="block text-sm font-bold">{t.name}</span>
+                    <span className="block text-xs text-ink-soft">{t.hint}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+        ))}
+
+        {/* photo */}
+        {usesPhoto && (
+          <fieldset className="space-y-3 rounded-lg border border-grid/40 p-3">
+            <legend className="px-1 text-sm font-bold">Foto de fundo</legend>
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                ref={fileRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => choosePhoto(e.target.files?.[0])}
+              />
+              <button
+                type="button"
+                onClick={() => fileRef.current?.click()}
+                disabled={savingPhoto}
+                className="rounded-lg bg-bar px-3 py-2 text-sm font-semibold text-bar-ink disabled:opacity-40"
+              >
+                {savingPhoto ? "Preparando…" : photo ? "Trocar foto" : "Escolher foto"}
+              </button>
+              {photo && (
                 <button
-                  key={id}
                   type="button"
-                  aria-pressed={on}
-                  onClick={() => set({ template: id, colors: null })}
-                  className={`rounded-lg border p-2.5 text-left ${on ? "border-done ring-2 ring-done/40" : "border-grid/40 hover:bg-future/60"}`}
+                  onClick={() => removePhoto()}
+                  className="rounded-lg border border-grid/40 px-3 py-2 text-sm font-semibold text-ink-soft hover:text-fail"
                 >
-                  <span className="mb-2 flex h-7 overflow-hidden rounded" aria-hidden>
-                    <span className="flex-[3]" style={{ background: info.colors.bg }} />
-                    <span className="flex-1" style={{ background: info.colors.accent }} />
-                    <span className="flex-1" style={{ background: info.colors.done }} />
-                    <span className="flex-1" style={{ background: info.colors.fail }} />
-                  </span>
-                  <span className="block text-sm font-bold">{info.name}</span>
-                  <span className="block text-xs text-ink-soft">{info.hint}</span>
+                  Remover foto
                 </button>
-              );
-            })}
-          </div>
-        </fieldset>
+              )}
+              <span className="text-xs text-ink-soft">
+                {photo ? `${photo.width}×${photo.height} px` : "Sem foto: usa um degradê da cor de fundo."}
+              </span>
+            </div>
+            {photoError && (
+              <p role="alert" className="text-sm text-fail">
+                {photoError}
+              </p>
+            )}
+            <p className="text-xs text-ink-soft">
+              A foto fica <strong>só neste aparelho</strong>: não vai para o servidor nem para o backup. Ela é reduzida e
+              os dados da câmera (como a localização) são descartados.
+            </p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {(
+                [
+                  ["zoom", "Zoom", 1, 3, 0.05],
+                  ["dim", "Escurecer", 0, 80, 1],
+                  ["x", "Posição horizontal", 0, 100, 1],
+                  ["y", "Posição vertical", 0, 100, 1],
+                ] as [keyof PhotoOptions, string, number, number, number][]
+              ).map(([k, label, min, max, step]) => (
+                <label key={k} className="block text-xs font-semibold text-ink-soft">
+                  {label}
+                  <input
+                    type="range"
+                    min={min}
+                    max={max}
+                    step={step}
+                    value={style.photo[k] as number}
+                    onChange={(e) => setPhotoOpt({ [k]: Number(e.target.value) })}
+                    className="mt-1 block w-full accent-[var(--color-done)]"
+                  />
+                </label>
+              ))}
+            </div>
+            {info.photo === "adesivo" && (
+              <div>
+                <p className="mb-1 text-xs font-semibold text-ink-soft">Onde fica o adesivo</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {CORNERS.map((k) => (
+                    <button
+                      key={k}
+                      type="button"
+                      aria-pressed={style.photo.corner === k}
+                      onClick={() => setPhotoOpt({ corner: k })}
+                      className={`rounded-md border px-2 py-1.5 text-xs font-semibold ${
+                        style.photo.corner === k ? "border-done ring-2 ring-done/40" : "border-grid/40 hover:bg-future/60"
+                      }`}
+                    >
+                      {CORNER_LABELS[k]}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </fieldset>
+        )}
 
         {/* format */}
         <fieldset>
@@ -191,7 +334,7 @@ export default function ImageStyleSettings({ data, monthKey, todayIso }: { data:
                   onChange={(e) => set({ colors: { ...colors, [k]: e.target.value } })}
                   className="h-10 w-full cursor-pointer rounded-md border border-grid/40 bg-transparent"
                 />
-                {COLOR_LABELS[k]}
+                {k === "bg" && usesPhoto ? "Fundo sem foto" : COLOR_LABELS[k]}
               </label>
             ))}
           </div>
@@ -226,15 +369,20 @@ export default function ImageStyleSettings({ data, monthKey, todayIso }: { data:
           <legend className="mb-2 text-sm font-bold">Mostrar na imagem</legend>
           <div className="grid gap-1.5 sm:grid-cols-2">
             {SHOW_LABELS.map(({ key, label, only }) => (
-              <label key={key} className="flex items-center gap-2 text-sm">
+              <label key={key} className={`flex items-center gap-2 text-sm ${usesPhoto && only ? "opacity-40" : ""}`}>
                 <input
                   type="checkbox"
+                  disabled={usesPhoto && Boolean(only)}
                   checked={style.show[key]}
                   onChange={(e) => set({ show: { ...style.show, [key]: e.target.checked } })}
                   className="size-4 accent-[var(--color-done)]"
                 />
                 {label}
-                {only && <span className="text-xs text-ink-soft">({only === "month" ? "mês" : "semana"})</span>}
+                {only && (
+                  <span className="text-xs text-ink-soft">
+                    ({usesPhoto ? "não aparece nos modelos com foto" : only === "month" ? "mês" : "semana"})
+                  </span>
+                )}
               </label>
             ))}
           </div>

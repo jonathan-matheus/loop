@@ -10,6 +10,22 @@ Versões no formato **MAJOR.MINOR.PATCH** ([SemVer](https://semver.org/lang/pt-B
 Cada versão é um commit na `main` com a tag `vX.Y.Z` (`git tag -a`), a versão no `package.json` e a imagem
 `loop:X.Y.Z` enviada para a VPS (`deploy/enviar.sh`).
 
+## [0.8.0] - 2026-12-14
+
+### Adicionado
+- **Modelos com a sua foto de fundo**, inspirados no post do corredor depois da prova:
+  - **Foto · Treino**: números grandes sobre um degradê escuro (% cumprido, dias completos, melhor sequência,
+    marcações) e a roda pequena ao lado;
+  - **Foto · Roda**: foto escurecida com a roda grande "de vidro" no meio;
+  - **Foto · Adesivo**: a foto limpa e um adesivo pequeno num dos quatro cantos, como o do Strava.
+- Ajustes da foto: escolher, trocar e remover; zoom, posição e escurecer. A foto fica **só no aparelho**
+  (IndexedDB), reduzida a 2160 px e sem os dados da câmera.
+- Temas novos sem foto: **Pastel** e **Terminal** (fonte Geist Mono).
+- "Melhor sequência" de dias completos nos números da imagem.
+
+### Corrigido
+- Destaque claro demais usado como texto (ex.: pêssego no lilás) agora escurece sozinho até ficar legível.
+
 ## [0.7.0] - 2026-12-14
 
 ### Adicionado

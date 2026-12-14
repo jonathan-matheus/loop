@@ -27,7 +27,7 @@ describe("números e título da imagem", () => {
   ).reduce(reducer, emptyData());
 
   it("conta só dias passados e dias completos", () => {
-    expect(wheelStats(monthWheel(data, "2026-12", "2026-12-03"))).toEqual({ done: 3, possible: 6, fullDays: 1, days: 3 });
+    expect(wheelStats(monthWheel(data, "2026-12", "2026-12-03"))).toEqual({ done: 3, possible: 6, fullDays: 1, days: 3, streak: 1 });
   });
 
   it("título automático do mês e da semana", () => {
@@ -38,3 +38,15 @@ describe("números e título da imagem", () => {
     });
   });
 });
+
+describe("melhor sequência", () => {
+  it("conta dias completos seguidos e recomeça quando um falha", () => {
+    const acts: Action[] = [{ type: "addHabit", key: "2026-12", habitId: "a", name: "A" }];
+    for (const day of [1, 2, 4, 5, 6]) acts.push({ type: "cycleMark", key: "2026-12", habitId: "a", day });
+    const d = acts.reduce(reducer, emptyData());
+    const s = wheelStats(monthWheel(d, "2026-12", "2026-12-08"));
+    expect(s.fullDays).toBe(5);
+    expect(s.streak).toBe(3);
+  });
+});
+

@@ -37,6 +37,30 @@ hora; o botão **Mês | Semana** em cima dela troca o que aparece na prévia, e 
 | **Noite** | fundo escuro, número grande em verde-limão, cartões arredondados | os cards de treino (Strava e afins) |
 | **Vibrante** | laranja chapado, letra condensada enorme, % num círculo amarelo | as retrospectivas tipo Spotify Wrapped |
 | **Editorial** | papel creme, serifa itálica, linhas finas e moldura | capa de revista |
+| **Pastel** | lilás, menta e pêssego, cartões arredondados | posts de bem-estar |
+| **Terminal** | fundo preto, letra monoespaçada, verde de terminal | a tela de quem programa |
+
+**Modelos com a sua foto de fundo**
+
+Inspirados no post que o corredor faz quando termina a prova: a foto dele com os números por cima.
+
+| Modelo | Como fica |
+|---|---|
+| **Foto · Treino** | a foto inteira, um degradê escuro embaixo e os números grandes: a % cumprida, dias completos, melhor sequência e marcações, com a roda pequena ao lado |
+| **Foto · Roda** | a foto escurecida e a roda grande no meio, "de vidro" (as casas vazias são transparentes), com os números embaixo |
+| **Foto · Adesivo** | a foto quase sem filtro e um adesivo pequeno num canto: a roda, a % e o mês, como o adesivo de estatísticas do Strava |
+
+- **Escolher foto** abre a galeria (no celular) ou os arquivos (no computador). **Trocar foto** e **Remover foto**
+  fazem o que dizem.
+- **Zoom** e **posição** (horizontal e vertical) enquadram a foto; **Escurecer** deixa o texto branco legível em foto
+  clara. No Adesivo, escolha **onde fica o adesivo** (um dos quatro cantos).
+- Sem foto, o modelo usa um degradê da cor de fundo.
+- Nos modelos com foto, Observações, Metas e Resumo da semana não aparecem: o foco são os números.
+
+!!! info "A foto fica só no aparelho"
+    A foto não vai para o servidor nem para o backup: fica guardada no navegador deste aparelho. Ao escolher, ela é
+    reduzida (até 2160 px) e os dados da câmera, como a localização, são descartados. Em outro aparelho, escolha a
+    foto de novo.
 
 **Formato**
 

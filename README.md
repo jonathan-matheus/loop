@@ -6,7 +6,7 @@ green means done, red means missed. Next to the wheel there is a free-text
 **Observations** box and five **Key goals** (✓ / ✗ / —).
 
 - **Today**: one big button per habit, tap to cycle — → ✓ → ✗.
-- **Share image**: Ajustes → "Imagem para redes sociais": 4 templates (Quadro, Noite, Vibrante, Editorial), feed 4:5 / stories 9:16 / square, custom colors, title, handle and visible blocks, with live preview.
+- **Share image**: Ajustes → "Imagem para redes sociais": 6 templates (Quadro, Noite, Vibrante, Editorial, Pastel, Terminal) plus 3 over your own photo (Treino, Roda, Adesivo — the photo stays on the device), feed 4:5 / stories 9:16 / square, custom colors, title, handle and visible blocks, with live preview.
 - **Week**: the same wheel for one week (7 slices, Monday to Sunday), switched with **Mês | Semana**; weekly summary per habit.
 - **Month**: the wheel (day 1 at 12 o'clock, 270° clockwise, up to 8 habits), observations, key goals and a motto. Export the board as a 1080×1350 PNG (share sheet on phones).
 - **History**: completion per month and per habit, plus current streaks.
