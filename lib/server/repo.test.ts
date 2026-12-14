@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { DEFAULT_STYLE } from "../imageStyle";
 import { emptyGoals, reducer, type Action } from "../model";
 import type { AppData } from "../types";
 import { getDb } from "./db";
@@ -42,6 +43,7 @@ describe.skipIf(!hasDb)("repo (PostgreSQL)", () => {
       { type: "setGoalText", key: "2026-11", index: 2, text: "Terminar seção 2" },
       { type: "cycleGoal", key: "2026-11", index: 2 },
       { type: "removeGoal", key: "2026-11", index: 1 },
+      { type: "setImageStyle", style: { ...DEFAULT_STYLE, template: "vibrante", format: "story", handle: "@eu" } },
       { type: "moveHabit", key: "2026-11", habitId: "ori", delta: -1 },
       { type: "cycleMark", key: "2026-12", habitId: "duo", day: 13 }, // dezembro herda a lista
       { type: "removeHabit", key: "2026-12", habitId: "ori" },
@@ -58,6 +60,7 @@ describe.skipIf(!hasDb)("repo (PostgreSQL)", () => {
     expect(stored.months["2026-11"].marks).toEqual({ duo: { 1: "done" }, ori: { 1: "fail" } });
     expect(stored.months["2026-12"].habits).toEqual([{ id: "duo", name: "Duolingo" }]);
     expect(stored.motto).toBe("Sem atalhos.");
+    expect(stored.imageStyle).toMatchObject({ template: "vibrante", format: "story", handle: "@eu" });
   });
 
   it("replaceAll troca tudo, apagando meses que não estão no backup", async () => {
@@ -70,7 +73,10 @@ describe.skipIf(!hasDb)("repo (PostgreSQL)", () => {
       },
     };
     await applyAction(db, userId, { type: "replaceAll", data: backup });
-    expect(await loadAppData(db, userId)).toEqual(backup);
+    const stored = await loadAppData(db, userId);
+    expect(stored).toEqual({ ...backup, imageStyle: stored.imageStyle });
+    // backup antigo, sem estilo da imagem: o estilo salvo continua
+    expect(stored.imageStyle).toMatchObject({ template: "vibrante", handle: "@eu" });
   });
 
   it("ações simultâneas do mesmo usuário não se perdem", async () => {

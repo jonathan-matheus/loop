@@ -1,6 +1,42 @@
 # Exportar imagem
 
-`lib/exportImage.ts` desenha o quadro do mês num `<canvas>` de **1080 × 1350** (retrato do Instagram) e entrega um PNG.
+`lib/exportImage.ts` desenha o quadro do mês ou da semana num `<canvas>` e entrega um PNG para postar. O visual vem do
+**estilo da imagem** (`lib/imageStyle.ts`), que o usuário escolhe em Ajustes.
+
+## Estilo da imagem
+
+```ts
+type ImageStyle = {
+  template: "quadro" | "noite" | "vibrante" | "editorial";
+  format: "feed" | "story" | "square";        // 1080×1350, 1080×1920, 1080×1080
+  colors: { bg; ink; accent; done; fail } | null; // null = as do modelo
+  title: string;                               // "" = automático
+  handle: string;                              // @perfil no rodapé
+  show: { stat; notes; goals; summary; motto; handle };
+};
+```
+
+- Fica em `users.image_style` (jsonb), chega no `AppData.imageStyle` e muda pela ação `setImageStyle` (agrupada como
+  digitação: o seletor de cor dispara a cada passo do arraste, só o último valor vai ao servidor).
+- `readImageStyle` aceita qualquer coisa: campo quebrado ou desconhecido volta ao padrão sem derrubar o resto (o mesmo
+  vale para backup importado). Backup antigo, sem estilo, mantém o estilo atual no `replaceAll`.
+- Cada modelo (`TEMPLATE_INFO`) define 5 cores, as fontes do título e dos nomes, o tipo de painel (`bar`, `card`,
+  `block`, `rule`), o alinhamento e se o título vai em caixa alta.
+- `paletteOf` deriva as outras cores das 5 (`mix`): texto suave, linhas, casa vazia, dia futuro, fundo de cartão e a
+  cor do texto sobre o destaque (preto ou branco, o que tiver mais contraste). Os testes conferem o contraste WCAG
+  de cada modelo.
+
+## Layout
+
+`layoutFor(formato, conteúdo)` empilha cabeçalho, roda, painéis, frase e rodapé. Os painéis têm a altura do conteúdo
+(até o limite do formato) e a **roda fica com o que sobra**. Margens: Stories com 250 px livres em cima e embaixo;
+feed com laterais de 70 px, dentro do corte 3:4 da grade do perfil.
+
+## Referências
+
+Pesquisa de 14/12/2026: apps de cards de treino (Run Story, Run Visuals, sticker do Strava) usam **modelos prontos +
+edição limitada** (mostrar/esconder dados, trocar cores) nos formatos **9:16 e 4:5**; o Spotify Wrapped usa **cor
+chapada**, tipografia muito pesada e texto sempre sobre cor lisa, para continuar legível.
 
 ## Por que canvas, e não "printar" o SVG da tela
 
@@ -9,16 +45,20 @@
 - O layout da imagem é outro: roda em cima, Observações e Metas chave lado a lado embaixo, frase no rodapé.
 
 A roda não é redesenhada do zero: as mesmas strings de `cellPath`/`dayWedgePath` viram `Path2D`, com
-`ctx.setTransform(2.25, 0, 0, 2.25, ox, oy)` levando o `viewBox` 400 × 400 para 900 × 900 px.
+`ctx.setTransform(escala, 0, 0, escala, x, y)` levando o `viewBox` 400 × 400 para o tamanho que o layout deu.
 
 ## Fontes
 
-As fontes do `next/font` têm nomes gerados. O código lê o nome real das variáveis CSS e espera a fonte carregar:
+As fontes do `next/font` têm nomes gerados. O código lê o nome real das variáveis CSS (`--font-geist-sans`,
+`--font-marker`, `--font-condensed` = Anton, `--font-serif` = Fraunces) e espera a fonte carregar antes de desenhar.
 
-```ts
-const marker = getComputedStyle(document.documentElement).getPropertyValue("--font-marker");
-await document.fonts.load(`40px ${marker}`);
-```
+!!! warning "Só a primeira família"
+    A variável vem como `"Anton", "Anton Fallback"`. O alias "Fallback" nunca carrega; passado inteiro ao
+    `document.fonts.load`, ele encerrava a espera antes da Anton chegar e a imagem saía numa serifa qualquer. Por
+    isso o código carrega só a primeira família da lista.
+
+Anton e Fraunces são servidas pelo próprio app (a CSP continua `font-src 'self'`) e **não são pré-carregadas**: só
+baixam quando um modelo que usa uma delas é desenhado.
 
 ## Entrega
 

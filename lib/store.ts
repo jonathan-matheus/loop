@@ -155,6 +155,8 @@ function typingKey(a: Action): string | null {
       return `name:${a.key}:${a.habitId}`;
     case "setMotto":
       return "motto";
+    case "setImageStyle": // color pickers fire on every drag step
+      return "imageStyle";
     default:
       return null;
   }

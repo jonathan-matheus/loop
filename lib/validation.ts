@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { daysInMonth } from "./dates";
+import { imageStyleSchema, readImageStyle } from "./imageStyle";
 import { DEFAULT_MOTTO, type Action } from "./model";
 import { MAX_GOALS, MAX_HABITS, type AppData } from "./types";
 
@@ -53,6 +54,7 @@ export const appDataSchema = z
   .object({
     version: z.literal(1),
     motto: z.string().max(LIMITS.motto).catch(DEFAULT_MOTTO),
+    imageStyle: z.unknown().optional().transform((v) => (v === undefined ? undefined : readImageStyle(v))),
     months: z.record(monthKeySchema, monthSchema),
   })
   .superRefine((d, ctx) => {
@@ -115,6 +117,7 @@ export const actionSchema = z
     }),
     z.object({ type: z.literal("removeHabit"), key: monthKeySchema, habitId: habitIdSchema }),
     z.object({ type: z.literal("setMotto"), motto: z.string().max(LIMITS.motto) }),
+    z.object({ type: z.literal("setImageStyle"), style: imageStyleSchema }),
     z.object({ type: z.literal("replaceAll"), data: appDataSchema }),
   ])
   .superRefine((a, ctx) => {

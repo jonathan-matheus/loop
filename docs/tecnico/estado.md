@@ -26,6 +26,7 @@ Toda mudança de dados passa por `dispatch(ação)`. Não existe outro caminho p
 | `renameHabit` / `moveHabit` | renomeia; troca de posição com o vizinho |
 | `removeHabit` | tira da lista e apaga as marcações daquele hábito **no mês** |
 | `setMotto` | frase do rodapé |
+| `setImageStyle` | estilo da imagem exportada (modelo, formato, cores, textos, o que mostrar) |
 | `replaceAll` | troca tudo (importar backup) |
 
 Todas as ações de mês usam o helper `withMonth`, que resolve o mês (herdando a lista, se preciso), aplica a mudança

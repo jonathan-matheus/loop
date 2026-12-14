@@ -1,3 +1,4 @@
+import type { ImageStyle } from "./imageStyle";
 import { MAX_GOALS, MAX_HABITS, type AppData, type GoalStatus, type Mark, type MonthData } from "./types";
 
 export const DEFAULT_MOTTO =
@@ -52,6 +53,7 @@ export type Action =
   | { type: "moveHabit"; key: string; habitId: string; delta: -1 | 1 }
   | { type: "removeHabit"; key: string; habitId: string }
   | { type: "setMotto"; motto: string }
+  | { type: "setImageStyle"; style: ImageStyle }
   | { type: "replaceAll"; data: AppData };
 
 const NEXT_MARK: Record<string, Mark | null> = { none: "done", done: "fail", fail: null };
@@ -138,7 +140,11 @@ export function reducer(data: AppData, action: Action): AppData {
     case "setMotto":
       return { ...data, motto: action.motto };
 
+    case "setImageStyle":
+      return { ...data, imageStyle: action.style };
+
     case "replaceAll":
-      return action.data;
+      // a backup from before v0.7.0 has no image style: keep the current one
+      return action.data.imageStyle ? action.data : { ...action.data, imageStyle: data.imageStyle };
   }
 }

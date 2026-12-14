@@ -24,6 +24,40 @@ A lista vale para o mês mostrado no topo (use **‹ ›** para trocar). O que d
 
 A frase sobre disciplina aparece embaixo do quadro e na imagem exportada. Escreva a sua ou deixe em branco para esconder.
 
+## Imagem para redes sociais
+
+Aqui você escolhe como fica a imagem do botão **Exportar imagem**. A prévia usa os seus dados de verdade e muda na
+hora; o botão **Mês | Semana** em cima dela troca o que aparece na prévia, e **Exportar agora** já gera o arquivo.
+
+**Modelos prontos**
+
+| Modelo | Visual | Inspirado em |
+|---|---|---|
+| **Quadro** | fundo branco, letra de marcador, barras escuras | o quadro de papel original |
+| **Noite** | fundo escuro, número grande em verde-limão, cartões arredondados | os cards de treino (Strava e afins) |
+| **Vibrante** | laranja chapado, letra condensada enorme, % num círculo amarelo | as retrospectivas tipo Spotify Wrapped |
+| **Editorial** | papel creme, serifa itálica, linhas finas e moldura | capa de revista |
+
+**Formato**
+
+- **Feed 4:5** (1080 × 1350): post normal do Instagram. O conteúdo fica longe das bordas, porque a grade do perfil
+  corta as laterais.
+- **Stories 9:16** (1080 × 1920): Stories e Reels. Os 250 px de cima e de baixo ficam livres, onde o Instagram desenha
+  a barra do perfil e o campo de resposta.
+- **Quadrado 1:1** (1080 × 1080): cabe menos texto embaixo da roda (as metas que sobram viram "+ N metas").
+
+**Personalizar**
+
+- **Cores:** fundo, texto, destaque, feito e falhou. As outras (casas vazias, dias futuros, linhas) saem dessas.
+  **Voltar às cores do modelo** desfaz. Trocar de modelo também volta às cores dele.
+- **Título:** em branco, é automático ("Dezembro 2026", "Semana 50"). Escreva algo como "Meu dezembro" para trocar.
+- **Assinatura:** o seu @ no rodapé da imagem.
+- **Mostrar na imagem:** liga e desliga a % em destaque, as Observações, as Metas chave, o Resumo da semana, a frase e
+  a assinatura. Sem nada embaixo, a roda cresce.
+- **Restaurar o padrão** volta ao Quadro, no feed, com tudo visível.
+
+A escolha fica salva na sua conta: vale no celular e no computador e vai junto no backup.
+
 ## Backup
 
 Os dados ficam salvos no **servidor do Loop**, então trocar de celular ou limpar o navegador não apaga nada:

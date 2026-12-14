@@ -1,6 +1,7 @@
 import {
   char,
   foreignKey,
+  jsonb,
   index,
   pgEnum,
   pgTable,
@@ -25,6 +26,8 @@ export const users = pgTable("users", {
   email: text("email").notNull().unique(),
   passwordHash: text("password_hash").notNull(),
   motto: text("motto"),
+  /** Look of the exported image (lib/imageStyle.ts); null = the default. */
+  imageStyle: jsonb("image_style"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

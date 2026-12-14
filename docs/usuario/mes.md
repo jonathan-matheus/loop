@@ -58,13 +58,15 @@ nenhuma. Na imagem exportada, as metas aparecem uma por linha (até 5; passando 
 
 ## Exportar imagem
 
-O botão **Exportar imagem** gera uma figura do quadro do mês, no tamanho de post do Instagram (1080 × 1350):
+O botão **Exportar imagem** gera uma figura do quadro para postar nas redes sociais, no modelo e no formato escolhidos
+em [Ajustes → Imagem para redes sociais](ajustes.md#imagem-para-redes-sociais). O padrão é o modelo **Quadro**, no
+tamanho de post do Instagram (1080 × 1350):
 
 ![Imagem exportada](../img/export.png){ .tela width="360" }
 
 - **No celular** abre a janela de compartilhar: mande direto para o Instagram, o WhatsApp ou salve nas fotos.
 - **No computador** baixa o arquivo `loop-AAAA-MM.png`.
-- A imagem sai sempre em fundo branco, como o quadro de papel, mesmo se o app estiver no modo escuro.
+- As cores são as do modelo (ou as suas), não as do app: o modo escuro do app não muda a imagem.
 - O botão fica desligado enquanto o mês não tiver hábitos.
 
 ## Roda da semana

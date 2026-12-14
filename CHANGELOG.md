@@ -10,6 +10,22 @@ Versões no formato **MAJOR.MINOR.PATCH** ([SemVer](https://semver.org/lang/pt-B
 Cada versão é um commit na `main` com a tag `vX.Y.Z` (`git tag -a`), a versão no `package.json` e a imagem
 `loop:X.Y.Z` enviada para a VPS (`deploy/enviar.sh`).
 
+## [0.7.0] - 2026-12-14
+
+### Adicionado
+- **Ajustes → Imagem para redes sociais:** prévia ao vivo com os dados reais e 4 modelos prontos, **Quadro**,
+  **Noite**, **Vibrante** e **Editorial**, inspirados em cards de treino e retrospectivas.
+- Formatos **Feed 4:5**, **Stories 9:16** (250 px livres em cima e embaixo) e **Quadrado 1:1**.
+- Personalização: 5 cores, título próprio, assinatura (@perfil) e o que aparece (% em destaque, Observações, Metas,
+  Resumo da semana, frase, assinatura). O estilo fica salvo na conta e vai no backup.
+- Fontes Anton e Fraunces, servidas pelo app e baixadas só quando um modelo precisa delas.
+
+### Banco
+- Migração `0002_estilo_da_imagem`: coluna `users.image_style` (jsonb).
+
+### Corrigido
+- Fontes da imagem esperavam o alias "Fallback" do `next/font` e podiam desenhar antes da fonte real carregar.
+
 ## [0.6.0] - 2026-12-13
 
 ### Mudado

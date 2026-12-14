@@ -26,7 +26,7 @@ passar a ter vários usuários sem remodelar nada.
 
 | Tabela | Chave primária | O que guarda |
 |---|---|---|
-| `users` | `id` (uuid) | e-mail (único), hash da senha (argon2id), frase do rodapé |
+| `users` | `id` (uuid) | e-mail (único), hash da senha (argon2id), frase do rodapé, estilo da imagem (`image_style`, jsonb) |
 | `sessions` | `id` = SHA-256 do token | dono e validade da sessão |
 | `months` | `user_id, key` | um mês usado (`AAAA-MM`) e as Observações |
 | `habits` | `user_id, month_key, id` | hábitos do mês, com `position` (0 = anel de fora) |

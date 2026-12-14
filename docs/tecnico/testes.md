@@ -15,12 +15,13 @@ apagado no fim). Sem `DATABASE_URL`, os testes de banco são pulados.
 | `lib/validation.test.ts` | backup válido; campos que faltam são completados; nome de hábito que não é texto, dia 31 em novembro, hábito inexistente, mês 13 e 9 hábitos são recusados; ações com tipo desconhecido, 29/02/2027 e texto grande demais são recusadas |
 | `lib/week.test.ts` | semana começa na segunda (atravessando mês e ano); soma de dias com fevereiro bissexto; número ISO (inclusive a semana 53 de 2026); rótulos; % só até hoje; semana entre dois meses com listas diferentes; mês não usado herda a lista |
 | `lib/wheel.test.ts` | roda do mês (31 fatias, futuro bloqueado, hoje); roda da semana (SEG…DOM, texto do meio); semana entre dois meses grava em cada mês e apaga o hábito que não existia; virada do ano |
+| `lib/imageStyle.test.ts` | estilo salvo quebrado volta ao padrão; contraste WCAG de cada modelo; layout de cada formato dentro da imagem, em ordem e sem sobrepor; 250 px livres nos Stories; painel baixo devolve espaço à roda |
 | `lib/exportImage.test.ts` | nome do arquivo do mês e da semana, inclusive a semana 53 de 2026 e a semana 1 de 2027 |
 | `lib/server/repo.test.ts` | uma sequência de ações gravada no banco e lida de volta é igual ao que o reducer calcula; `replaceAll` apaga meses que não estão no backup; 8 ações simultâneas do mesmo usuário não se perdem |
 
 ## Verificado na mão (versão com banco, dez/2026)
 
-- [x] `npm test` (31 testes desde a v0.6.0), `npm run lint`, `tsc --noEmit` sem erros
+- [x] `npm test` (48 testes desde a v0.7.0), `npm run lint`, `tsc --noEmit` sem erros
 - [x] `npm audit --omit=dev`: 0 vulnerabilidades
 - [x] Sem cookie, `/` redireciona para `/login`; logado, `/login` redireciona para `/`
 - [x] API: `401` sem sessão; `403` com `Origin` de outro site; `400` para dia 32, backup com nome de hábito que não é texto e corpo de 2 MB

@@ -1,3 +1,5 @@
+import type { ImageStyle } from "./imageStyle";
+
 /** A cell on the wheel: the habit was done (green) or missed (red). */
 export type Mark = "done" | "fail";
 
@@ -21,13 +23,15 @@ export type MonthData = {
   marks: Record<string, Record<number, Mark>>;
   /** "Observações": free text with the month's results. */
   notes: string;
-  /** "Metas chave": always 5 boxes. */
+  /** "Metas chave": 0 to MAX_GOALS, in screen order. */
   keyGoals: KeyGoal[];
 };
 
 export type AppData = {
   version: 1;
   motto: string;
+  /** Look of the exported image (Ajustes → Imagem para redes sociais). Absent = the default. */
+  imageStyle?: ImageStyle;
   /** Keyed by "YYYY-MM". */
   months: Record<string, MonthData>;
 };

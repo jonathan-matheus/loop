@@ -7,6 +7,7 @@ import { dispatch, logout, reload, useData, useToday, useViewKey } from "@/lib/s
 import type { AppData } from "@/lib/types";
 import { LIMITS, validateBackup } from "@/lib/validation";
 import { MAX_HABITS } from "@/lib/types";
+import ImageStyleSettings from "./ImageStyleSettings";
 import MonthNav from "./MonthNav";
 import { Card, PageHeader, Skeleton } from "./ui";
 
@@ -156,6 +157,8 @@ export default function SettingsScreen() {
           className="block w-full resize-y bg-surface p-4 text-sm outline-none"
         />
       </Card>
+
+      <ImageStyleSettings data={data} monthKey={key} todayIso={todayIso} />
 
       <Card>
         <h2 className="board-bar">Backup</h2>

@@ -15,6 +15,13 @@
       "when": 1797187176238,
       "tag": "0001_metas_variaveis",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797278231065,
+      "tag": "0002_estilo_da_imagem",
+      "breakpoints": true
     }
   ]
 }
