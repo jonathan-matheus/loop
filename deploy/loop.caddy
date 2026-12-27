@@ -1,0 +1,23 @@
+# Site do Loop no Caddy. @DOMINIO@ é trocado por deploy/enviar.sh (LOOP_DOMINIO no .env do PC).
+# O Caddy precisa estar na rede "loop-proxy", criada pelo compose.yml do Loop.
+#
+# Não use "trusted_proxies" no Caddy, a não ser que haja outro proxy na frente: ele repassaria
+# o X-Forwarded-For inventado pelo visitante, e o limite de tentativas de login seria burlado.
+@DOMINIO@ {
+	encode zstd gzip
+
+	# O maior envio do app é um backup, de até 1 MB.
+	request_body {
+		max_size 2MB
+	}
+
+	# Os outros cabeçalhos de segurança (CSP etc.) vêm do próprio app (next.config.ts).
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		# É de uso pessoal: não deve aparecer em buscas.
+		X-Robots-Tag "noindex, nofollow"
+		-Server
+	}
+
+	reverse_proxy loop-app:8080
+}
