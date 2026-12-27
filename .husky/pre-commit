@@ -30,3 +30,4 @@ if [ "$failed" -ne 0 ]; then
   exit 1
 fi
 echo "✓ testes e linter passaram"
+sed 's/\x1b\[[0-9;]*m//g' "$logs/test" | grep -E '^ *(Test Files|Tests) '  # how many ran

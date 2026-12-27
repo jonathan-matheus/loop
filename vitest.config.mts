@@ -9,5 +9,5 @@ export default defineConfig({
       "server-only": path.resolve(import.meta.dirname, "test/empty.ts"),
     },
   },
-  test: { environment: "node", include: ["**/*.test.ts"], exclude: ["node_modules/**"] },
+  test: { environment: "node", globalSetup: ["test/setup-db.ts"], include: ["**/*.test.ts"], exclude: ["node_modules/**"] },
 });
