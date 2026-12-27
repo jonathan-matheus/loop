@@ -8,6 +8,16 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
+## Testes
+
+- Rode com `docker compose run --rm dev npm test`. Detalhes em `docs/tecnico/testes.md`.
+- **Sempre informe ao usuário quantos testes rodaram**, toda vez que os testes forem executados (à mão, pelo hook do
+  Husky ou no CI): total, quantos passaram, falharam e foram pulados. Ex.: "90 testes: 90 passaram, 0 falharam, 0
+  pulados". Use os números da saída do Vitest, nunca de memória, e diga se o total mudou desde a última vez.
+- Teste pulado não é teste que passou: diga quais foram e por quê (sem `DATABASE_URL`, os de banco são pulados).
+- Informe os mesmos números na descrição do PR.
+- Mudou uma regra ou corrigiu um bug? O teste entra no mesmo PR.
+
 ## Fluxo de trabalho: GitHub Flow
 
 O repositório principal é o GitHub (remoto `github`, https://github.com/jonathan-matheus/loop). A `main` está sempre

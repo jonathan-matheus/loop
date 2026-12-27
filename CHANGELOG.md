@@ -14,6 +14,8 @@ Cada versão entra na `main` por pull request e, depois do merge, ganha a tag `v
 
 ### Desenvolvimento
 - **Husky:** antes de cada commit rodam todos os testes e o linter; se algo falhar, o commit é cancelado.
+- **Testes:** de 57 para 90, agora também com login, sessões, rotas da API, sequências, datas e geometria. No CI, faltar o
+  banco é erro em vez de pular os testes.
 - **Licença MIT.**
 - **CI:** cada pull request roda o linter e os testes no GitHub Actions (`.github/workflows/ci.yml`).
 

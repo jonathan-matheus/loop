@@ -4,7 +4,6 @@ import { DEFAULT_STYLE } from "../imageStyle";
 import { emptyGoals, reducer, type Action } from "../model";
 import type { AppData } from "../types";
 import { getDb } from "./db";
-import { runMigrations } from "./migrate";
 import { applyAction, loadAppData } from "./repo";
 import { users } from "./schema";
 
@@ -15,7 +14,6 @@ describe.skipIf(!hasDb)("repo (PostgreSQL)", () => {
   let userId = "";
 
   beforeAll(async () => {
-    await runMigrations();
     const [u] = await getDb()
       .insert(users)
       .values({ email: `teste-${Date.now()}@loop.test`, passwordHash: "x" })

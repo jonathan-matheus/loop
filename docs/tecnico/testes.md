@@ -7,7 +7,8 @@ docker compose run --rm dev npm test
 ```
 
 Rodam no container, e os de banco usam o PostgreSQL de verdade do `compose.yaml` (com um usuário descartável,
-apagado no fim). Sem `DATABASE_URL`, os testes de banco são pulados.
+apagado no fim). `test/setup-db.ts` aplica as migrações uma vez, antes de todos. Sem `DATABASE_URL`, os testes de banco
+são pulados com um aviso; no CI, isso é erro.
 
 ### Antes de cada commit
 
@@ -25,17 +26,22 @@ cada novo push nele. Os testes de banco usam um PostgreSQL descartável, da mesm
 
 | Arquivo | O que cobre |
 |---|---|
-| `lib/model.test.ts` | ciclo `— → ✓ → ✗ → —`; `addHabit` usa o id da ação e ignora id repetido; só o mês alterado ganha objeto novo; mês novo herda a lista |
+| `lib/model.test.ts` | ciclo `— → ✓ → ✗ → —`; marcar direto; renomear, mover e remover hábito; limites de hábitos e metas; `addHabit` usa o id da ação e ignora id repetido; só o mês alterado ganha objeto novo; mês novo herda a lista |
 | `lib/validation.test.ts` | backup válido; campos que faltam são completados; nome de hábito que não é texto, dia 31 em novembro, hábito inexistente, mês 13 e 9 hábitos são recusados; ações com tipo desconhecido, 29/02/2027 e texto grande demais são recusadas |
 | `lib/week.test.ts` | semana começa na segunda (atravessando mês e ano); soma de dias com fevereiro bissexto; número ISO (inclusive a semana 53 de 2026); rótulos; % só até hoje; semana entre dois meses com listas diferentes; mês não usado herda a lista |
 | `lib/wheel.test.ts` | roda do mês (31 fatias, futuro bloqueado, hoje); roda da semana (SEG…DOM, texto do meio); semana entre dois meses grava em cada mês e apaga o hábito que não existia; virada do ano |
 | `lib/imageStyle.test.ts` | estilo salvo quebrado volta ao padrão; contraste WCAG de cada modelo; layout de cada formato dentro da imagem, em ordem e sem sobrepor; 250 px livres nos Stories; painel baixo devolve espaço à roda; foto cobre a imagem em qualquer proporção, posição e zoom; ajustes da foto inválidos voltam ao padrão |
 | `lib/exportImage.test.ts` | nome do arquivo do mês e da semana, inclusive a semana 53 de 2026 e a semana 1 de 2027 |
+| `lib/dates.test.ts` | dias do mês com fevereiro bissexto; meses atravessando o ano; dias já passados; rótulos em português |
+| `lib/stats.test.ts` | sequência: hoje vazio não quebra, ✗ zera, atravessa o mês; ✗ e vazio contam igual; futuro e mês sem hábitos dão 0 |
+| `lib/geometry.test.ts` | fatias cobrem 270° a partir do alto; hábito 1 no anel de fora; nomes no quarto livre |
+| `lib/server/http.test.ts` | proteção contra CSRF (outro site, subdomínio, proxy); corpo inválido ou grande demais |
+| `lib/server/api.test.ts` | rotas da API com banco: login, bloqueio após 5 erros, cookie, sessão forjada, vencida e renovada, sair, `400` sem gravar, `403` de outro site |
 | `lib/server/repo.test.ts` | uma sequência de ações gravada no banco e lida de volta é igual ao que o reducer calcula; `replaceAll` apaga meses que não estão no backup; 8 ações simultâneas do mesmo usuário não se perdem |
 
 ## Verificado na mão (versão com banco, dez/2026)
 
-- [x] `npm test` (57 testes desde a v0.8.0), `npm run lint`, `tsc --noEmit` sem erros
+- [x] `npm test` (90 testes desde a revisão de 27/12/2026), `npm run lint`, `tsc --noEmit` sem erros
 - [x] `npm audit --omit=dev`: 0 vulnerabilidades
 - [x] Sem cookie, `/` redireciona para `/login`; logado, `/login` redireciona para `/`
 - [x] API: `401` sem sessão; `403` com `Origin` de outro site; `400` para dia 32, backup com nome de hábito que não é texto e corpo de 2 MB
