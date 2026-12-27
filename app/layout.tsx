@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   title: "Loop · Planejamento mensal",
   description: "Roda mensal de hábitos: verde fez, vermelho falhou.",
   appleWebApp: { capable: true, title: "Loop", statusBarStyle: "default" },
-  icons: { icon: "/pwa-192.png", apple: "/apple-touch-icon.png" },
+  icons: { icon: [{ url: "/favicon.svg", type: "image/svg+xml" }, { url: "/pwa-192.png", sizes: "192x192", type: "image/png" }], apple: "/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {

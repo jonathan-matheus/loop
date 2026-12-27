@@ -74,4 +74,4 @@ O mesmo texto de `d` serve no SVG e no canvas (`new Path2D(d)`), o que garante q
 
 ## Ícone
 
-`lib/iconSvg.ts` reaproveita `sectorPath` para desenhar uma roda pequena (3 anéis × 10 dias) que vira os ícones PNG do app.
+O logo e os ícones do app são dois anéis abertos de 270°, como a roda, desenhados em `lib/iconSvg.ts`.
