@@ -23,6 +23,11 @@ Errou? É só continuar tocando até voltar ao estado certo. Tudo é salvo na ho
 - Embaixo do nome aparece a **sequência**: "7 dias seguidos" quer dizer que você fez esse hábito nos últimos 7 dias sem falhar.
 - Se você ainda não marcou o hábito hoje, a sequência **não quebra**: o dia ainda não acabou.
 
+## Quando o dia termina
+
+À meia-noite, no horário do seu aparelho, todo hábito que ficou sem marcação vira <span class="falhou">✗ falhou</span>.
+Se o app estiver fechado, isso acontece na próxima vez que você abrir, para todos os dias que passaram.
+
 ## E os dias anteriores?
 
 A tela Hoje só mexe no dia de hoje. Para corrigir ou preencher um dia que passou, use a [Tela Mês](mes.md).

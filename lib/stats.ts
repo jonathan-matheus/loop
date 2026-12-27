@@ -1,4 +1,5 @@
-import { addMonths, daysInMonth, elapsedDays, splitIsoDate } from "./dates";
+import { addMonths, daysInMonth, elapsedDays, isoDate, splitIsoDate } from "./dates";
+import { isExpected } from "./model";
 import type { AppData, MonthData } from "./types";
 
 export type HabitStats = {
@@ -6,7 +7,9 @@ export type HabitStats = {
   name: string;
   done: number;
   fail: number;
-  /** done ÷ days that could already be marked (0 to 1). */
+  /** Days so far that count: from the day the habit was created. */
+  possible: number;
+  /** done ÷ possible (0 to 1). */
   rate: number;
   /** Consecutive "done" days up to today (today counts only if already marked). */
   streak: number;
@@ -18,7 +21,9 @@ export function monthStats(data: AppData, month: MonthData, key: string, todayIs
     const marks = month.marks[h.id] ?? {};
     let done = 0;
     let fail = 0;
+    let possible = 0;
     for (let d = 1; d <= elapsed; d++) {
+      if (isExpected(h, isoDate(key, d), marks[d])) possible++;
       if (marks[d] === "done") done++;
       if (marks[d] === "fail") fail++;
     }
@@ -27,11 +32,12 @@ export function monthStats(data: AppData, month: MonthData, key: string, todayIs
       name: h.name,
       done,
       fail,
-      rate: elapsed ? done / elapsed : 0,
+      possible,
+      rate: possible ? done / possible : 0,
       streak: streak(data, h.id, todayIso),
     };
   });
-  const possible = elapsed * month.habits.length;
+  const possible = habits.reduce((sum, h) => sum + h.possible, 0);
   const done = habits.reduce((sum, h) => sum + h.done, 0);
   return { elapsed, habits, done, possible, rate: possible ? done / possible : 0 };
 }

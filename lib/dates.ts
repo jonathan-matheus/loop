@@ -37,6 +37,10 @@ export function splitIsoDate(iso: string): { key: string; day: number } {
   return { key: iso.slice(0, 7), day: Number(iso.slice(8, 10)) };
 }
 
+export function isoDate(key: string, day: number): string {
+  return `${key}-${pad(day)}`;
+}
+
 export function monthName(key: string): string {
   return MONTHS[parseMonthKey(key).month - 1];
 }

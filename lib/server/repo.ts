@@ -32,7 +32,7 @@ export async function loadAppData(db: Conn, userId: string): Promise<AppData> {
   for (const m of monthRows) {
     data.months[m.key] = { habits: [], marks: {}, notes: m.notes, keyGoals: [] };
   }
-  for (const h of habitRows) data.months[h.monthKey]?.habits.push({ id: h.id, name: h.name });
+  for (const h of habitRows) data.months[h.monthKey]?.habits.push({ id: h.id, name: h.name, ...(h.since && { since: h.since }) });
   for (const k of markRows) {
     const month = data.months[k.monthKey];
     if (!month) continue;
@@ -57,7 +57,7 @@ async function saveMonth(tx: Tx, userId: string, key: string, month: MonthData) 
   await tx.delete(keyGoals).where(inMonth(keyGoals));
 
   if (month.habits.length) {
-    await tx.insert(habits).values(month.habits.map((h, position) => ({ userId, monthKey: key, id: h.id, name: h.name, position })));
+    await tx.insert(habits).values(month.habits.map((h, position) => ({ userId, monthKey: key, id: h.id, name: h.name, position, since: h.since ?? null })));
   }
   const ids = new Set(month.habits.map((h) => h.id));
   const markRows = Object.entries(month.marks).flatMap(([habitId, byDay]) =>

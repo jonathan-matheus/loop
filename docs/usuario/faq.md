@@ -21,14 +21,13 @@
     [Dados da versão antiga](ajustes.md#dados-da-versao-antiga).
 
 ??? question "Esqueci de marcar ontem. Dá para marcar depois?"
-    Dá. Na aba **Mês**, toque no dia e marque. Só os dias futuros ficam bloqueados.
+    Dá. O dia terminou e virou ✗ sozinho, mas na aba **Mês** você toca nele e troca para ✓. Só os dias futuros ficam bloqueados.
 
 ??? question "Por que não consigo marcar amanhã?"
     De propósito: o quadro registra o que **aconteceu**. Dias futuros ficam bloqueados.
 
-??? question "Qual a diferença entre deixar em branco e marcar ✗?"
-    Na porcentagem, nenhuma: os dois contam como não feito. O ✗ é um registro honesto de que você decidiu não fazer
-    ou não conseguiu; o branco pode ser só esquecimento de marcar.
+??? question "Preciso marcar ✗ quando não faço?"
+    Não. O que ficar em branco vira ✗ quando o dia termina. Marcar antes é só para registrar logo.
 
 ??? question "Posso ter mais de 8 hábitos?"
     Não. É o limite do quadro original, e acima disso a roda fica pequena demais para ler no celular.

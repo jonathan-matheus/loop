@@ -8,11 +8,12 @@ Mostra, mês a mês, quanto você cumpriu. O mês atual aparece primeiro.
 
 > **Cumprimento = dias marcados como feitos ÷ dias que já passaram**
 
+Um hábito criado no meio do mês conta a partir do dia em que foi criado.
+
 - Num mês que já terminou, contam todos os dias do mês.
 - No mês atual, contam os dias **até hoje, incluindo hoje**. Por isso a porcentagem cai um pouco no começo da noite
   e volta a subir quando você marca o dia.
-- Dias em branco contam como não feitos. Um <span class="falhou">✗</span> e uma casa vazia pesam igual na conta;
-  o vermelho serve para você lembrar que o dia foi uma falha, e não um esquecimento.
+- Dias que terminam sem marcação viram <span class="falhou">✗</span> sozinhos e contam como não feitos.
 
 Cada hábito tem a sua barra. No mês atual aparece também a sequência ("7 seguidos").
 

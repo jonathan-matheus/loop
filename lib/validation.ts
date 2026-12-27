@@ -28,10 +28,13 @@ const markSchema = z.enum(["done", "fail"]);
 const goalStatusSchema = z.enum(["none", "done", "fail"]);
 const daySchema = z.number().int().min(1).max(31);
 
+const isoDateSchema = z.iso.date("Data inválida (use AAAA-MM-DD).");
+
 const habitSchema = z.object({
   id: habitIdSchema,
   // may be empty for a moment while the name is being retyped in Ajustes
   name: z.string().max(LIMITS.habitName),
+  since: isoDateSchema.optional(),
 });
 
 const goalIndexSchema = z.number().int().min(0).max(MAX_GOALS - 1);
@@ -102,6 +105,7 @@ export const actionSchema = z
       key: monthKeySchema,
       habitId: habitIdSchema,
       name: z.string().max(LIMITS.habitName),
+      since: isoDateSchema.optional(),
     }),
     z.object({
       type: z.literal("renameHabit"),
@@ -116,6 +120,7 @@ export const actionSchema = z
       delta: z.union([z.literal(-1), z.literal(1)]),
     }),
     z.object({ type: z.literal("removeHabit"), key: monthKeySchema, habitId: habitIdSchema }),
+    z.object({ type: z.literal("closeDays"), today: isoDateSchema }),
     z.object({ type: z.literal("setMotto"), motto: z.string().max(LIMITS.motto) }),
     z.object({ type: z.literal("setImageStyle"), style: imageStyleSchema }),
     z.object({ type: z.literal("replaceAll"), data: appDataSchema }),

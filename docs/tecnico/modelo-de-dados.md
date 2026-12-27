@@ -7,7 +7,7 @@ No banco, ele é dividido em tabelas (ver [Banco de dados, API e login](banco-e-
 type Mark = "done" | "fail";
 type GoalStatus = Mark | "none";
 
-type Habit = { id: string; name: string };
+type Habit = { id: string; name: string; since?: string };   // since = dia da criação, "AAAA-MM-DD"
 type KeyGoal = { text: string; status: GoalStatus };
 
 type MonthData = {
@@ -63,6 +63,20 @@ type AppData = {
 - **Ler não grava.** `resolveMonth` devolve um mês "virtual" quando ele ainda não existe; o mês só entra em
   `months` na primeira ação que o altera. Navegar por meses futuros não suja os dados.
 
+## Fechamento dos dias
+
+A ação `closeDays { today }` (`closeDays` em `lib/model.ts`) grava `"fail"` em todo dia anterior a `today` que ficou sem
+marcação. O navegador a envia depois de carregar os dados, se houver algo a fechar, e à meia-noite, se o app estiver aberto.
+
+- **Não há tarefa agendada no servidor:** só o aparelho sabe o fuso do usuário. Outro cliente da API vê os dias ainda
+  vazios até o app ser aberto.
+- **Pode repetir sem efeito:** sem nada a fechar, devolve o mesmo objeto e nada é enviado.
+- **Meses:** fecha os já usados e os que passaram desde o último deles. Depois de mais de 12 meses sem uso, os meses vazios
+  ficam de fora.
+- **`since`:** dias antes da criação não são fechados nem contam na porcentagem (`isExpected`), a não ser que tenham sido
+  marcados à mão. Sem `since` (hábitos de antes desta versão), todos os dias contam.
+- **Relógio adiantado:** a API recusa com `400` uma data que ainda não chegou em nenhum fuso.
+
 ## Datas
 
 `lib/dates.ts` trabalha com strings, sem fuso horário:
@@ -77,8 +91,8 @@ type AppData = {
 
 ## Estatísticas (`lib/stats.ts`)
 
-- **Taxa** de um hábito = feitos ÷ `elapsedDays`. Hoje entra na conta.
-- **Taxa do mês** = soma dos feitos ÷ (`elapsedDays` × número de hábitos).
+- **Taxa** de um hábito = feitos ÷ dias já passados desde a criação dele. Hoje entra na conta.
+- **Taxa do mês** = soma dos feitos ÷ soma dos dias que contam de cada hábito.
 - **Sequência** (`streak`): anda para trás a partir de hoje enquanto houver `"done"`, atravessando meses que existam.
   Se hoje ainda não tem marcação, começa de ontem (o dia não acabou).
 

@@ -40,7 +40,7 @@ export default function SettingsScreen() {
 
   function add(e?: FormEvent, value = name) {
     e?.preventDefault();
-    dispatch({ type: "addHabit", key: key!, habitId: newId(), name: value });
+    dispatch({ type: "addHabit", key: key!, habitId: newId(), name: value, since: todayIso });
     setName("");
   }
 
@@ -79,7 +79,8 @@ export default function SettingsScreen() {
         <div className="space-y-4 px-4 pt-1 pb-4">
           <MonthNav monthKey={key} todayKey={splitIsoDate(todayIso).key} />
           <p className="text-sm text-ink-soft">
-            Valem para {monthLabel(key)}. Um mês novo começa com a lista do mês anterior. O hábito 1 é o anel de fora.
+            Valem para {monthLabel(key)}. Um mês novo começa com a lista do mês anterior. O hábito 1 é o
+            anel de fora. Um hábito novo conta a partir de hoje.
           </p>
 
           <ol className="space-y-2">

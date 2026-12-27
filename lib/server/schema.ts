@@ -1,5 +1,6 @@
 import {
   char,
+  date,
   foreignKey,
   jsonb,
   index,
@@ -67,6 +68,7 @@ export const habits = pgTable(
     id: text("id").notNull(),
     name: text("name").notNull(),
     position: smallint("position").notNull(), // 0 = outer ring
+    since: date("since", { mode: "string" }), // day it was created; null = since always
   },
   (t) => [
     primaryKey({ columns: [t.userId, t.monthKey, t.id] }),

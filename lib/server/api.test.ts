@@ -140,6 +140,13 @@ describe.skipIf(!process.env.DATABASE_URL)("API (PostgreSQL)", () => {
     expect(await (await getData()).json()).toEqual(before);
   });
 
+  it("fechar os dias: recusa data adiantada, para um relógio errado não estragar o mês", async () => {
+    await enter();
+    const close = (today: string) => postAction(post({ action: { type: "closeDays", today } }));
+    expect((await close(new Date(Date.now() + 3 * DAY).toISOString().slice(0, 10))).status).toBe(400);
+    expect((await close(new Date().toISOString().slice(0, 10))).status).toBe(200);
+  });
+
   it("toda rota que grava recusa outro site com 403", async () => {
     await enter();
     const evil = () => post({ email: EMAIL, password: PASSWORD }, { origin: "http://mau.test" });
