@@ -15,6 +15,8 @@ Cada versão entra na `main` por pull request e, depois do merge, ganha a tag `v
 ### Segurança
 - **Requisição grande demais é recusada sem ser lida até o fim:** a API, inclusive o login, para no limite de bytes. Antes, o
   corpo inteiro ia para a memória antes da checagem.
+- **Containers de produção com limites:** memória (512 MB no app, 384 MB no banco), número de processos e tamanho dos logs
+  (3 arquivos de 10 MB). O banco também passa a rodar com `no-new-privileges`.
 
 ### Desenvolvimento
 - **Deploy sem dados do servidor no repositório:** apelido do SSH, pasta, porta e horário do backup saem do `.env`. Quem já
