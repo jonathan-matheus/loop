@@ -19,6 +19,9 @@ Cada versão entra na `main` por pull request e, depois do merge, ganha a tag `v
 - **Licença MIT.**
 - **CI:** cada pull request roda o linter e os testes no GitHub Actions (`.github/workflows/ci.yml`).
 
+### Alterado
+- **Ícone novo:** o logo vermelho agora é também o favicon e o ícone do app instalado.
+
 ## [0.9.0] - 2026-12-27
 
 ### Alterado

@@ -38,6 +38,7 @@ cada novo push nele. Os testes de banco usam um PostgreSQL descartável, da mesm
 | `lib/server/http.test.ts` | proteção contra CSRF (outro site, subdomínio, proxy); corpo inválido ou grande demais |
 | `lib/server/api.test.ts` | rotas da API com banco: login, bloqueio após 5 erros, cookie, sessão forjada, vencida e renovada, sair, `400` sem gravar, `403` de outro site |
 | `lib/server/repo.test.ts` | uma sequência de ações gravada no banco e lida de volta é igual ao que o reducer calcula; `replaceAll` apaga meses que não estão no backup; 8 ações simultâneas do mesmo usuário não se perdem |
+| `lib/iconSvg.test.ts` | favicon e ícone do app iguais ao logo |
 
 ## Verificado na mão (versão com banco, dez/2026)
 

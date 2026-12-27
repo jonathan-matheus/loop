@@ -7,11 +7,12 @@
 
 ## Ícones gerados no build
 
-Os PNGs não estão no repositório: são gerados pelo `ImageResponse` do Next a partir do SVG de `lib/iconSvg.ts`.
+O ícone é o logo vermelho do Loop sobre o fundo claro do app. Os PNGs não estão no repositório: são gerados pelo `ImageResponse` do Next a partir do SVG de `lib/iconSvg.ts`.
 
 | Rota | Tamanho | Uso |
 |---|---|---|
-| `app/pwa-192.png/route.tsx` | 192 | manifest, favicon |
+| `public/favicon.svg` | vetor | favicon: logo vermelho, sem fundo, mais claro no modo escuro (único que está no repositório) |
+| `app/pwa-192.png/route.tsx` | 192 | manifest, favicon de reserva |
 | `app/pwa-512.png/route.tsx` | 512 | manifest (inclusive `maskable`) |
 | `app/apple-touch-icon.png/route.tsx` | 180 | iPhone |
 
@@ -32,7 +33,7 @@ Registrado por `components/ServiceWorker.tsx` **só em produção** (`NODE_ENV =
 | demais arquivos | **Cache primeiro**: os arquivos de `/_next/static` têm hash no nome, então nunca mudam |
 
 !!! warning "Ao mudar o service worker, troque a versão do cache"
-    `const CACHE = "loop-v3";`. Mudar o nome faz o `activate` limpar o cache antigo.
+    `const CACHE = "loop-v6";`. Mudar o nome faz o `activate` limpar o cache antigo.
 
 ## Requisitos para instalar
 

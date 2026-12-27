@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { LOGO_RINGS, LOGO_STROKE } from "@/lib/iconSvg";
 
 export function PageHeader({ title, subtitle, right }: { title: string; subtitle?: string; right?: ReactNode }) {
   return (
@@ -67,9 +68,10 @@ export function MarkCircle({ status, className = "size-6" }: { status: keyof typ
 export function Logo() {
   return (
     <span className="flex items-center gap-2 text-xl font-bold tracking-tight text-accent">
-      <svg viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" aria-hidden>
-        <path d="M12 3a9 9 0 1 1-9 9" />
-        <path d="M12 8.5a3.5 3.5 0 1 1-3.5 3.5" />
+      <svg viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth={LOGO_STROKE} strokeLinecap="round" aria-hidden>
+        {LOGO_RINGS.map((d) => (
+          <path key={d} d={d} />
+        ))}
       </svg>
       Loop
     </span>
