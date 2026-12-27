@@ -65,4 +65,11 @@ antes do commit: elas vão junto.
 O remoto `origin` é uma cópia no Gitea do usuário e só responde com o túnel SSH aberto. Ele recebe apenas a `main` já
 mesclada e as tags (`git push origin main --tags`). Não abra PR nem envie branches para lá.
 
-O repositório é público: nada de senhas, `.env`, IPs ou dados pessoais em commits, PRs e capturas de tela.
+### Repositório público
+
+- Nada de senhas, `.env`, IPs ou dados pessoais em commits, PRs e capturas de tela.
+- **Não exponha dados da VPS:** apelido do SSH, host, usuário, caminhos, portas, horários e nomes de outros serviços que
+  rodam nela. Vale para código, `deploy/`, documentação, `CHANGELOG.md`, commits e PRs.
+- Use nomes genéricos: `<vps>`, `<pasta>` e `<porta>` nos textos; variáveis do `.env` nos scripts (`LOOP_VPS`,
+  `LOOP_VPS_PASTA`, `LOOP_PORTA`, `LOOP_BACKUPS`). Os valores reais ficam só no `.env` do PC e no da VPS.
+- Precisa de um dado desses para trabalhar? Leia do `.env` ou pergunte, e não o copie para um arquivo versionado.

@@ -51,12 +51,16 @@ Os arquivos de referência estão em `deploy/` no repositório.
 
 ### Primeira vez
 
+Antes, preencha no `.env` do PC: `LOOP_VPS` (o apelido do SSH), `LOOP_VPS_PASTA` (o caminho completo da pasta na VPS) e, se
+quiser outro horário, `LOOP_BACKUP_HORARIO`. Esses valores nunca vão para o git.
+
 ```bash
-VPS=<vps> deploy/enviar.sh             # no PC: monta loop:<versão>, envia a imagem e os arquivos
+deploy/enviar.sh                       # no PC: monta loop:<versão>, envia a imagem e os arquivos
 ssh <vps>
 cd <pasta>
 cp .env.example .env && chmod 600 .env
 sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 24)/" .env
+nano .env                              # preencha LOOP_PORTA e LOOP_BACKUPS
 docker compose up -d                   # as migrações rodam sozinhas
 systemctl daemon-reload && systemctl enable --now loop-backup.timer
 docker exec -it loop-app node scripts/set-user.mjs voce@exemplo.com   # cria o usuário (pede a senha)
