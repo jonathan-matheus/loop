@@ -1,17 +1,26 @@
-/* Cores do quadro: tinta escura, verde e vermelho de pincel atômico. */
+/* As cores do app (app/globals.css): tomate para ações, verde e vermelho só para as marcações. */
 :root {
-  --md-primary-fg-color: #23272f;
-  --md-primary-fg-color--light: #3a3f4b;
-  --md-primary-fg-color--dark: #15181d;
-  --md-accent-fg-color: #2f9e5a;
+  --md-primary-fg-color: #cf4332;
+  --md-primary-fg-color--light: #dc6557;
+  --md-primary-fg-color--dark: #a83426;
+  --md-accent-fg-color: #a83426;
+  --feito: #25824a;
+  --falhou: #d03a4e;
+}
+[data-md-color-scheme="default"] {
+  --md-default-bg-color: #fefdfc;
+  --md-typeset-a-color: #b93a2a;
 }
 [data-md-color-scheme="slate"] {
-  --md-primary-fg-color: #1a1d23;
-  --md-accent-fg-color: #3bb36a;
-  --md-default-bg-color: #111317;
+  --md-primary-fg-color: #262423;
+  --md-accent-fg-color: #ff9a8c;
+  --md-default-bg-color: #1e1d1c;
+  --md-typeset-a-color: #ff7a68;
+  --feito: #55b97c;
+  --falhou: #f4707f;
 }
-.md-typeset .feito { color: #2f9e5a; font-weight: 700; }
-.md-typeset .falhou { color: #e0475a; font-weight: 700; }
+.md-typeset .feito { color: var(--feito); font-weight: 700; }
+.md-typeset .falhou { color: var(--falhou); font-weight: 700; }
 .md-typeset img.tela {
   border: 1px solid var(--md-default-fg-color--lightest);
   border-radius: 12px;
