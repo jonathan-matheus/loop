@@ -10,7 +10,7 @@ Versões no formato **MAJOR.MINOR.PATCH** ([SemVer](https://semver.org/lang/pt-B
 Cada versão entra na `main` por pull request e, depois do merge, ganha a tag `vX.Y.Z` (`git tag -a`), com a versão no
 `package.json` e a imagem `loop:X.Y.Z` enviada para a VPS (`deploy/enviar.sh`).
 
-## [Não lançado]
+## [0.11.0] - 2026-12-27
 
 ### Adicionado
 - **Acesso por um subdomínio, com HTTPS:** modelo de site para o Caddy (`deploy/loop.caddy`), preenchido com o `LOOP_DOMINIO`
