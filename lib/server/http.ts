@@ -25,12 +25,34 @@ export function isSameOrigin(request: Request): boolean {
   }
 }
 
-/** Reads a JSON body of at most `maxBytes`. Returns undefined when it is too big or not JSON. */
-export async function readJson(request: Request, maxBytes: number): Promise<unknown> {
+/**
+ * Reads a body of at most `maxBytes`. Returns undefined when it is bigger: the
+ * reading stops at the limit, so a huge body never fills the server's memory.
+ */
+export async function readText(request: Request, maxBytes: number): Promise<string | undefined> {
   const declared = Number(request.headers.get("content-length") ?? 0);
   if (declared > maxBytes) return undefined;
-  const text = await request.text();
-  if (text.length > maxBytes) return undefined;
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  let size = 0;
+  let text = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return text + decoder.decode();
+    size += value.byteLength;
+    if (size > maxBytes) {
+      await reader.cancel().catch(() => {});
+      return undefined;
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+}
+
+/** Reads a JSON body of at most `maxBytes`. Returns undefined when it is too big or not JSON. */
+export async function readJson(request: Request, maxBytes: number): Promise<unknown> {
+  const text = await readText(request, maxBytes);
+  if (text === undefined) return undefined;
   try {
     return JSON.parse(text);
   } catch {
