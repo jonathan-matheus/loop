@@ -12,9 +12,14 @@ Cada versão entra na `main` por pull request e, depois do merge, ganha a tag `v
 
 ## [Não lançado]
 
+### Adicionado
+- **Acesso por um subdomínio, com HTTPS:** modelo de site para o Caddy (`deploy/loop.caddy`), preenchido com o `LOOP_DOMINIO`
+  do `.env`. O túnel SSH continua funcionando.
+
 ### Segurança
 - **Requisição grande demais é recusada sem ser lida até o fim:** a API, inclusive o login, para no limite de bytes. Antes, o
   corpo inteiro ia para a memória antes da checagem.
+- **Rede só entre o app e o Caddy** (`loop-proxy`): outro site da VPS não alcança o app por dentro, e o banco fica fora dela.
 - **Containers de produção com limites:** memória (512 MB no app, 384 MB no banco), número de processos e tamanho dos logs
   (3 arquivos de 10 MB). O banco também passa a rodar com `no-new-privileges`.
 

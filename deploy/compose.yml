@@ -5,7 +5,8 @@
 #   docker compose up -d        → app em 127.0.0.1:LOOP_PORTA (só na VPS)
 #   docker compose logs -f app
 #
-# Acesso só por túnel SSH: a porta fica em 127.0.0.1 da VPS.
+# Acesso pela internet só através do Caddy (deploy/loop.caddy), pela rede "loop-proxy".
+# A porta em 127.0.0.1 da VPS continua, para entrar por túnel SSH se o Caddy falhar.
 
 # Logs com tamanho máximo: sem isso, o Docker os deixa crescer até encher o disco.
 x-logs: &logs
@@ -49,8 +50,9 @@ services:
       # "db" é o nome do serviço acima. As migrações rodam sozinhas quando o app sobe.
       DATABASE_URL: postgres://loop:${POSTGRES_PASSWORD}@db:5432/loop
     ports:
-      # Só em 127.0.0.1: acesso pelo túnel SSH.
+      # Só em 127.0.0.1: nunca fica aberta na internet.
       - "127.0.0.1:${LOOP_PORTA:?defina LOOP_PORTA no .env}:8080"
+    networks: [default, proxy]
     # O app não grava nada no disco: sistema de arquivos só leitura, sem privilégios.
     read_only: true
     tmpfs: ["/tmp", "/app/.next/cache"]
@@ -63,3 +65,10 @@ services:
     depends_on:
       db:
         condition: service_healthy
+
+networks:
+  # "default": só o app e o banco.
+  # "proxy": só o app e o Caddy. É exclusiva do Loop, para que outro site da VPS,
+  # se for invadido, não alcance o app por dentro. O banco não entra nela.
+  proxy:
+    name: loop-proxy
