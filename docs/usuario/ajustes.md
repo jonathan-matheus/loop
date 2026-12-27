@@ -17,6 +17,8 @@ A lista vale para o mês mostrado no topo (use **‹ ›** para trocar). O que d
     As marcações do hábito removido **naquele mês** são apagadas. Os outros meses não mudam.
 
 !!! info "Mudar no meio do mês"
+    Um hábito novo conta a partir do dia em que foi criado: os dias anteriores ficam apagados e não entram na porcentagem.
+
     Os meses seguintes que você ainda não usou herdam a lista mais recente. Para começar um mês com outra lista,
     vá até ele com **›** e ajuste antes de marcar.
 

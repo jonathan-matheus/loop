@@ -7,8 +7,8 @@ hide:
 
 **O Loop transforma o quadro de papel "Planejamento mensal" num app de celular.**
 
-Cada **fatia** da roda é um dia do mês e cada **anel** é um hábito. No fim do dia você pinta a casa:
-<span class="feito">verde</span> se fez, <span class="falhou">vermelho</span> se falhou. Ao longo do mês a roda vai
+Cada **fatia** da roda é um dia do mês e cada **anel** é um hábito. Você marca o que fez e a casa fica
+<span class="feito">verde</span>; o que ficar sem marcação vira <span class="falhou">vermelho</span> quando o dia termina. Ao longo do mês a roda vai
 se fechando, e você vê de longe onde a disciplina segurou e onde escapou.
 
 ![A roda do mês exportada como imagem](img/export.png){ .tela width="420" }

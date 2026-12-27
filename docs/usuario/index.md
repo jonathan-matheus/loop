@@ -5,18 +5,18 @@ Este guia é para quem vai **usar** o Loop no dia a dia. Não é preciso saber n
 ## A ideia em 30 segundos
 
 1. No começo do mês você escreve **até 8 hábitos** (treino, leitura, Duolingo…).
-2. Todo dia, à noite, você marca cada hábito: **✓ feito** ou **✗ falhou**.
+2. Todo dia, você marca o que fez: **✓ feito**. O que ficar sem marcação vira **✗ falhou** quando o dia termina.
 3. A roda do mês vai se pintando de verde e vermelho.
 4. No fim do mês você anota os resultados em **Observações**, fecha as **Metas chave** e, se quiser, exporta a imagem para compartilhar.
 
 ## As quatro telas
 
-O app tem uma barra fixa embaixo com quatro abas:
+O menu tem quatro abas: no celular fica numa barra embaixo; no computador, na lateral esquerda.
 
 | Aba | Para que serve |
 |---|---|
 | **Hoje** | Marcar os hábitos do dia. É a tela que você vai abrir todo dia |
-| **Mês** | Ver a roda do mês **ou da semana** (botão Mês \| Semana), corrigir dias passados, corrigir dias passados, escrever Observações e Metas chave, exportar a imagem |
+| **Mês** | Ver a roda do mês **ou da semana** (botão Mês \| Semana), corrigir dias passados, escrever Observações e Metas chave, exportar a imagem |
 | **Histórico** | Ver quanto você cumpriu em cada mês e em cada hábito |
 | **Ajustes** | Criar e organizar os hábitos, mudar a frase do rodapé e fazer backup |
 
