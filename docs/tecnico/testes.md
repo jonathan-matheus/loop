@@ -67,9 +67,9 @@ Use antes de cada versão, com `docker compose up dev`:
 2. **Ajustes:** adicione 3 hábitos, renomeie um, mude a ordem, remova um.
 3. **Roda da semana:** em Mês, toque em **Semana**; marque um dia passado; vá para uma semana que atravessa o mês; confira que dias futuros não aceitam toque e que o app lembra a escolha ao recarregar.
 4. **Hoje:** toque três vezes num hábito e confira — → ✓ → ✗ → —. Recarregue a página.
-5. **Mês:** clique numa casa de um dia passado; clique num dia futuro (nada acontece); clique no número de um dia (abre a janela).
+5. **Mês:** clique numa casa de um dia passado (alterna entre ✓ e ✗); clique num dia futuro (nada acontece); clique no número de um dia (abre a janela).
 6. Avance até um mês sem dados: a lista de hábitos aparece e a roda está vazia.
 7. **Exportar imagem** e abra o PNG.
-8. **Histórico:** confira a % de um hábito na mão (feitos ÷ dias até hoje).
+8. **Histórico:** confira a % de um hábito na mão (feitos ÷ dias desde a criação, até hoje).
 9. **Backup:** exporte, importe (aparece a confirmação), confira que tudo voltou.
 10. **Offline:** com a prévia de produção, pare o servidor e recarregue: os dados aparecem e o selo diz "só leitura".

@@ -31,14 +31,16 @@ flowchart LR
 | Next.js | 16.4 (App Router, Turbopack) | Telas, API (route handlers), build `standalone` |
 | React | 19.3 | Interface |
 | TypeScript | 5 | Tipagem (modo `strict`) |
-| Tailwind CSS | 4 | Estilos, com as cores do quadro em variáveis CSS |
+| Tailwind CSS | 4 | Estilos, com as cores do app em variáveis CSS |
 | ESLint | 9 + `eslint-config-next` | Lint, incluindo as regras novas do React (`react-hooks` 7) |
 | Node.js | 22 (imagem `node:22-alpine`) | Só dentro do container |
-| PostgreSQL | 18 (imagem `postgres:18.1-alpine`) | Banco de dados |
+| PostgreSQL | 18 (imagem `postgres:18.7-bookworm`) | Banco de dados |
 | Drizzle ORM | 0.45 (+ `drizzle-kit`) | Esquema em TypeScript, consultas e migrações |
 | zod | 4 | Validação de ações e backups, com mensagens em português |
 | `@node-rs/argon2` | 2 | Hash das senhas (argon2id) |
 | Vitest | 5 | Testes automatizados |
+| Husky | 9 | Testes e linter antes de cada commit |
+| GitHub Actions | `.github/workflows/ci.yml` | Lint e testes em cada pull request |
 | MkDocs Material | 9.6 (imagem `squidfunk/mkdocs-material`) | Esta documentação |
 
 Não há biblioteca de estado, de componentes ou de gráficos: a roda é SVG gerado à mão e o estado é React puro.
@@ -49,7 +51,7 @@ Ver também [Banco de dados, API e login](banco-e-api.md).
 
 ```text
 app/                       rotas (App Router)
-  layout.tsx               <html>, fontes, TabBar, registro do service worker
+  layout.tsx               <html>, fontes, ícones, AppFrame, TabBar, registro do service worker
   page.tsx                 /           → TodayScreen
   mes/page.tsx             /mes        → MonthScreen
   historico/page.tsx       /historico  → HistoryScreen
@@ -66,7 +68,8 @@ components/
   BoardPanels.tsx          Observações, Metas chave, frase
   SyncStatus.tsx           selo "Salvando…" / "Sem conexão" / erro
   LegacyData.tsx           oferece enviar os dados antigos do localStorage
-  MarkToggle, MonthNav, TabBar, ui.tsx
+  AppFrame.tsx             largura da página e espaço do menu
+  MarkToggle, MonthNav, TabBar, ui.tsx (Logo, Card, Icon, MarkCircle)
 lib/
   types.ts                 tipos do modelo
   model.ts                 reducer (todas as mudanças de dados), usado no navegador e no servidor
@@ -81,12 +84,15 @@ lib/
   exportImage.ts           PNG 1080×1350 em canvas
   iconSvg.ts, iconImage.tsx  ícone do app
 public/sw.js               service worker
+public/favicon.svg         favicon (o mesmo desenho do logo)
 proxy.ts                   sem cookie de sessão → /login
 instrumentation.ts         roda as migrações quando o servidor sobe
 drizzle/                   migrações SQL (geradas pelo drizzle-kit)
 scripts/set-user.mjs       cria o usuário ou troca a senha
 docs/, mkdocs.yml          esta documentação
 Dockerfile, compose.yaml, .env.example
+deploy/                    compose, backup e envio para a VPS
+.husky/, .github/          testes e linter no commit e no pull request
 *.test.ts, vitest.config.mts  testes
 ```
 

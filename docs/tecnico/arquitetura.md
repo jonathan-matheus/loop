@@ -16,7 +16,7 @@ As telas (`components/*Screen.tsx`) são **client components** (`"use client"`):
 Todas são pré-renderizadas no build (HTML estático). Antes delas, o `proxy.ts` manda para `/login` quem não tem o
 cookie de sessão.
 
-O `layout.tsx` carrega as fontes (Inter para o app; Geist e Permanent Marker só para a imagem exportada),
+O `layout.tsx` carrega as fontes (Inter para o app; as outras só para a imagem exportada),
 a `TabBar` (embaixo no celular, menu lateral em telas largas; o `AppFrame` reserva o espaço dela) e o componente que registra o service worker.
 
 ## Fluxo de uma marcação
@@ -81,22 +81,23 @@ vai para a semana atual; de outro mês, para a semana do dia 1; da semana, para 
 
 ## Interação com a roda
 
-A roda tem um único `onClick` no `<svg>` (delegação de eventos). Cada célula carrega `data-habit` e `data-day`,
-e cada número de dia carrega só `data-day`:
+A roda tem um único `onClick` no `<svg>` (delegação de eventos). Cada célula carrega `data-habit` e `data-slice`
+(o índice da fatia), e cada número de dia carrega só `data-slice`. O índice leva à fatia do `WheelModel`, que sabe o mês e
+o dia em que grava:
 
-- clique numa célula → `onCell(habitId, day)`;
-- clique num número → `onDay(day)`;
-- dias depois de `elapsed` (futuros) são ignorados.
+- clique numa célula → `onCell(habitId, fatia)`;
+- clique num número → `onDay(fatia)`;
+- fatias futuras (`locked`) são ignoradas; a casa de um hábito que ainda não existia não leva `data-habit`.
 
 A `MonthScreen` decide o que fazer com `onCell` pelo tipo de ponteiro, no momento do clique:
 
 ```ts
-if (window.matchMedia("(pointer: fine)").matches) dispatch({ type: "cycleMark", ... }); // mouse
-else setOpenDay(day); // toque: as células internas têm ~9 px, então abre o DaySheet
+if (!window.matchMedia("(pointer: fine)").matches) return setSheet(fatia); // toque: as casas internas têm ~9 px
+// mouse: hoje passa por vazio → ✓ → ✗; num dia passado alterna só entre ✓ e ✗
 ```
 
 ## Estilo
 
-As cores do quadro são variáveis CSS em `app/globals.css` (`--done`, `--fail`, `--future`, `--bar`…), redefinidas
+As cores são variáveis CSS em `app/globals.css` (`--paper`, `--ink`, `--accent`, `--done`, `--fail`, `--future`…), redefinidas
 para o modo escuro em `prefers-color-scheme: dark` e expostas ao Tailwind via `@theme inline`
 (`bg-done`, `text-fail`, `border-grid/25`…). A roda usa as mesmas variáveis direto no SVG (`fill="var(--done)"`).

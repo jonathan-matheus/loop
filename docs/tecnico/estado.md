@@ -18,11 +18,12 @@ Toda mudança de dados passa por `dispatch(ação)`. Não existe outro caminho p
 |---|---|
 | `cycleMark` | vazio → `done` → `fail` → vazio, para um hábito num dia |
 | `setMark` | define a marca (ou `null` para apagar). Usada no `DaySheet` |
+| `closeDays` | grava ✗ nos dias anteriores a `today` que ficaram sem marcação (ver [Fechamento dos dias](modelo-de-dados.md#fechamento-dos-dias)) |
 | `setNotes` | texto das Observações |
 | `setGoalText` / `cycleGoal` | texto e status (`none` → `done` → `fail`) de uma Meta chave |
 | `addGoal` | põe uma meta vazia no fim da lista do mês; ignora a 21ª (`MAX_GOALS`) |
 | `removeGoal` | tira a meta do `index`; as seguintes sobem uma posição |
-| `addHabit` | adiciona com o `habitId` que vem na ação (criado no navegador com `newId()`); ignora nome vazio, id repetido e o 9º hábito |
+| `addHabit` | adiciona com o `habitId` que vem na ação (criado no navegador com `newId()`); ignora nome vazio, id repetido e o 9º hábito. `since` (opcional) é o dia da criação |
 | `renameHabit` / `moveHabit` | renomeia; troca de posição com o vizinho |
 | `removeHabit` | tira da lista e apaga as marcações daquele hábito **no mês** |
 | `setMotto` | frase do rodapé |
@@ -43,6 +44,8 @@ servidor gravar apenas os meses que mudaram.
 | Digitação | Observações, metas, nomes e frase são agrupados: só o último valor vai, 600 ms depois da última tecla |
 | Erro ao salvar | limpa a fila, recarrega do servidor (a tela volta ao que está gravado) e mostra o erro |
 | Sem internet | mostra a última cópia (`localStorage`, chave `loop:cache`) e **bloqueia mudanças** (só leitura) |
+| Depois de cada carga | se algum dia passado ficou sem marcação, envia `closeDays`. Se o servidor recusar, só tenta de novo no dia seguinte ou ao reabrir o app |
+| Meia-noite com o app aberto | uma verificação a cada 30 s percebe a virada, recarrega e fecha o dia |
 | Voltar ao app | recarrega do servidor, para pegar o que mudou em outro aparelho |
 | Fechar a página | envia a digitação pendente com `fetch(…, { keepalive: true })` |
 | Sair | apaga a sessão e a cópia local |

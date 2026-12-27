@@ -29,7 +29,7 @@ passar a ter vários usuários sem remodelar nada.
 | `users` | `id` (uuid) | e-mail (único), hash da senha (argon2id), frase do rodapé, estilo da imagem (`image_style`, jsonb) |
 | `sessions` | `id` = SHA-256 do token | dono e validade da sessão |
 | `months` | `user_id, key` | um mês usado (`AAAA-MM`) e as Observações |
-| `habits` | `user_id, month_key, id` | hábitos do mês, com `position` (0 = anel de fora) |
+| `habits` | `user_id, month_key, id` | hábitos do mês, com `position` (0 = anel de fora) e `since` (dia da criação; nulo = conta desde o começo do mês) |
 | `marks` | `user_id, month_key, habit_id, day` | `done` ou `fail` (enum `mark`) |
 | `key_goals` | `user_id, month_key, position` | as metas chave do mês (0 a 20, `position` a partir de 0), texto e status (enum `goal_status`) |
 
@@ -75,7 +75,7 @@ Todos respondem JSON. Os que mudam dados exigem sessão e mesma origem.
 | `GET /api/backup` | | arquivo `loop-backup-AAAA-MM-DD.json` |
 | `PUT /api/backup` | `AppData` (máx. 1 MB) | `{ ok: true, months }`, substitui tudo |
 
-Erros: `400` dados inválidos (mensagem em português, do zod), `401` sem sessão, `403` outra origem,
+Erros: `400` dados inválidos (mensagem em português, do zod) ou `closeDays` com uma data que ainda não chegou em nenhum fuso, `401` sem sessão, `403` outra origem,
 `429` muitas tentativas de login.
 
 ## Login e sessão

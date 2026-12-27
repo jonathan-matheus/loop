@@ -77,7 +77,7 @@ Ela está no `.gitignore` e pode ser ignorada. As dependências de verdade ficam
 
 ### Porta 3110, e não 3100
 
-A 3100 já é usada nesta máquina pelo túnel do Ignitab. Por isso o padrão passou a ser 3110.
+A 3100 já era usada por outro serviço na máquina de desenvolvimento. Se a 3110 ou a 5434 estiverem ocupadas na sua, troque no `.env`.
 
 ### `127.0.0.1` no navegador
 

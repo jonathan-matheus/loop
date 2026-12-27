@@ -52,7 +52,12 @@ visualizar e corrigir dias passados.
 seguro porque o store envia o texto pendente antes de qualquer outra ação (a ordem se mantém).
 
 ### ✗ e vazio contam igual na porcentagem
-**Por quê:** a métrica é "quantos dias fiz". O ✗ é um registro para o próprio usuário, não um peso diferente na conta.
+**Por quê:** a métrica é "quantos dias fiz". Desde que o dia fecha sozinho, só o dia de hoje pode ter casa vazia.
+
+### O dia fecha no aparelho, sem tarefa agendada no servidor (dez/2026)
+**Por quê:** só o aparelho sabe o fuso do usuário, e o resultado é o mesmo quando o app abre. **Escolhido em vez de** um
+cron no servidor, que precisaria guardar o fuso de cada usuário. **Custo:** outro cliente da API vê os dias ainda vazios
+até o app ser aberto. Ver [Fechamento dos dias](modelo-de-dados.md#fechamento-dos-dias).
 
 ### Ícones gerados por rotas `.png`
 **Por quê:** evitar ferramentas de imagem fora do container e o MIME errado dos ícones sem extensão. Ver [PWA](pwa.md).
