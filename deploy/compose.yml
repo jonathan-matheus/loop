@@ -1,12 +1,11 @@
-# Loop · produção na VPS (bf_fedora_44), em /root/loop/compose.yml.
+# Loop · produção na VPS (copiado por deploy/enviar.sh).
 #
 # A imagem loop:<versão> é montada no PC e enviada pronta (deploy/enviar.sh),
 # porque a VPS tem 1 vCPU. Passo a passo em docs/tecnico/build-e-deploy.md.
-#   docker compose up -d        → app em 127.0.0.1:3120 (só na VPS)
+#   docker compose up -d        → app em 127.0.0.1:LOOP_PORTA (só na VPS)
 #   docker compose logs -f app
 #
-# Acesso pelo túnel SSH, como o Gitea e o Ignitab: "tunel-loop" no PC abre
-# http://localhost:3120. A porta fica só em 127.0.0.1 da VPS.
+# Acesso só por túnel SSH: a porta fica em 127.0.0.1 da VPS.
 
 services:
   db:
@@ -39,7 +38,7 @@ services:
       DATABASE_URL: postgres://loop:${POSTGRES_PASSWORD}@db:5432/loop
     ports:
       # Só em 127.0.0.1: acesso pelo túnel SSH.
-      - "127.0.0.1:3120:8080"
+      - "127.0.0.1:${LOOP_PORTA:?defina LOOP_PORTA no .env}:8080"
     # O app não grava nada no disco: sistema de arquivos só leitura, sem privilégios.
     read_only: true
     tmpfs: ["/tmp", "/app/.next/cache"]
