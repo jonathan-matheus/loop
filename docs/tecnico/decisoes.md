@@ -2,6 +2,12 @@
 
 Registro curto do que foi decidido e por quê, para não reabrir a discussão sem motivo novo.
 
+### Subdomínio público com HTTPS, no lugar do túnel SSH (dez/2026)
+**Por quê:** usar e instalar o Loop no celular, que não tem o túnel. O Caddy que já atendia outros sites da VPS cuida do
+HTTPS. **Escolhido em vez de** uma VPN, que exigiria um app a mais em cada aparelho. **Custo:** a tela de login fica
+exposta; por isso há limite de tentativas, limite de tamanho das requisições, rede separada dos outros sites e limite
+de memória. O segundo fator no login é o próximo passo. Ver [Subdomínio e HTTPS](build-e-deploy.md#subdominio-e-https).
+
 ### PostgreSQL, com o servidor como fonte única (dez/2026)
 **Por quê:** ter backup de verdade e, no futuro, sincronizar com outros apps e aparelhos. PostgreSQL é o padrão de
 mercado e o mesmo banco que já roda na VPS. **Escolhido em vez de** offline-first com sincronização: mais simples,

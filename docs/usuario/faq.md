@@ -12,6 +12,10 @@
     Confira se entrou com o mesmo e-mail. Os dados são os mesmos em qualquer aparelho; se o outro estava aberto,
     eles se atualizam quando você volta para o app.
 
+??? question "Apareceu \"Muitas tentativas\" no login"
+    Depois de 5 senhas erradas, o Loop bloqueia novas entradas com aquele e-mail por até 15 minutos. Espere o tempo que
+    aparece na tela. Os aparelhos em que você já entrou continuam funcionando.
+
 ??? question "Esqueci a senha"
     Não há "esqueci a senha" pela tela. Quem administra o servidor troca a senha com o comando
     `node scripts/set-user.mjs <email>` (ver a documentação técnica).

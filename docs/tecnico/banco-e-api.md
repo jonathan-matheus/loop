@@ -87,7 +87,8 @@ Erros: `400` dados inválidos (mensagem em português, do zod) ou `closeDays` co
 | Sessão | Token aleatório de 32 bytes no cookie `loop_session`; o banco guarda só o SHA-256 dele |
 | Cookie | `HttpOnly`, `SameSite=Lax`, `Secure` em produção, 30 dias, renovado quando faltam menos de 15 |
 | Usuário inexistente | O servidor calcula um hash mesmo assim: a resposta leva o mesmo tempo e não revela quais e-mails existem |
-| Força bruta | 5 erros por e-mail ou 20 por IP em 15 minutos → `429`. Em memória (um container, um usuário) |
+| Corpo grande demais | A leitura para no limite (4 KB no login, 1 MB no backup) → `400`. O Caddy corta antes, em 2 MB → `413` |
+| Força bruta | 5 erros por e-mail ou 20 por IP em 15 minutos → `429`. Em memória (um container, um usuário). O IP vem do `X-Forwarded-For` escrito pelo Caddy |
 | CSRF | Cookie `SameSite=Lax` + conferência do `Origin`/`Sec-Fetch-Site` em toda requisição que muda dados |
 | Sessão expirada | A API responde `401` e apaga o cookie; o `proxy.ts` então manda para `/login` |
 
