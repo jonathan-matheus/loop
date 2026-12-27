@@ -9,12 +9,12 @@ import { LIMITS, validateBackup } from "@/lib/validation";
 import { MAX_HABITS } from "@/lib/types";
 import ImageStyleSettings from "./ImageStyleSettings";
 import MonthNav from "./MonthNav";
-import { Card, PageHeader, Skeleton } from "./ui";
+import { Card, Icon, PageHeader, Skeleton } from "./ui";
 
 const SUGGESTIONS = ["Duolingo", "Origamid", "Faculdade", "Treino", "Ler 30 pág", "Dormir 23h", "Sem redes"];
 
 const iconBtn =
-  "grid h-9 w-9 place-items-center rounded-lg border border-grid/25 text-ink-soft hover:bg-future disabled:opacity-30";
+  "grid size-9 shrink-0 place-items-center rounded-lg text-ink-soft hover:bg-future hover:text-ink disabled:opacity-30";
 
 export default function SettingsScreen() {
   const data = useData();
@@ -71,12 +71,12 @@ export default function SettingsScreen() {
   }
 
   return (
-    <main className="mx-auto max-w-xl space-y-6">
+    <main className="mx-auto max-w-2xl space-y-6">
       <PageHeader title="Ajustes" />
 
       <Card>
-        <h2 className="board-bar">Hábitos do mês</h2>
-        <div className="space-y-4 p-4">
+        <h2 className="section-title">Hábitos do mês</h2>
+        <div className="space-y-4 px-4 pt-1 pb-4">
           <MonthNav monthKey={key} todayKey={splitIsoDate(todayIso).key} />
           <p className="text-sm text-ink-soft">
             Valem para {monthLabel(key)}. Um mês novo começa com a lista do mês anterior. O hábito 1 é o anel de fora.
@@ -85,24 +85,24 @@ export default function SettingsScreen() {
           <ol className="space-y-2">
             {month.habits.map((h, i) => (
               <li key={h.id} className="flex items-center gap-2">
-                <span className="w-5 text-sm font-bold text-ink-soft">{i + 1}.</span>
+                <span className="w-5 text-sm text-ink-soft">{i + 1}.</span>
                 <input
                   value={h.name}
                   maxLength={LIMITS.habitName}
                   onChange={(e) => dispatch({ type: "renameHabit", key, habitId: h.id, name: e.target.value })}
                   aria-label={`Nome do hábito ${i + 1}`}
-                  className="min-w-0 flex-1 rounded-lg border border-grid/25 bg-surface px-3 py-2"
+                  className="field min-w-0 flex-1"
                 />
                 <button type="button" className={iconBtn} aria-label="Subir" disabled={i === 0} onClick={() => dispatch({ type: "moveHabit", key, habitId: h.id, delta: -1 })}>
-                  ↑
+                  <Icon name="up" className="size-4" />
                 </button>
                 <button type="button" className={iconBtn} aria-label="Descer" disabled={i === month.habits.length - 1} onClick={() => dispatch({ type: "moveHabit", key, habitId: h.id, delta: 1 })}>
-                  ↓
+                  <Icon name="down" className="size-4" />
                 </button>
                 {confirmId === h.id ? (
                   <button
                     type="button"
-                    className="h-9 rounded-lg bg-fail px-2 text-xs font-semibold text-white"
+                    className="btn btn-danger h-9 px-2 text-xs"
                     onClick={() => {
                       dispatch({ type: "removeHabit", key, habitId: h.id });
                       setConfirmId(null);
@@ -112,7 +112,7 @@ export default function SettingsScreen() {
                   </button>
                 ) : (
                   <button type="button" className={iconBtn} aria-label={`Remover ${h.name}`} onClick={() => setConfirmId(h.id)}>
-                    ✕
+                    <Icon name="x" className="size-4" />
                   </button>
                 )}
               </li>
@@ -129,9 +129,9 @@ export default function SettingsScreen() {
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Novo hábito"
                   maxLength={LIMITS.habitName}
-                  className="min-w-0 flex-1 rounded-lg border border-grid/25 bg-surface px-3 py-2"
+                  className="field min-w-0 flex-1"
                 />
-                <button type="submit" disabled={!name.trim()} className="rounded-lg bg-done px-4 font-semibold text-white disabled:opacity-40">
+                <button type="submit" disabled={!name.trim()} className="btn btn-primary">
                   Adicionar
                 </button>
               </form>
@@ -148,30 +148,30 @@ export default function SettingsScreen() {
       </Card>
 
       <Card>
-        <h2 className="board-bar">Frase do rodapé</h2>
+        <h2 className="section-title">Frase do rodapé</h2>
         <textarea
           value={data.motto}
           maxLength={LIMITS.motto}
           onChange={(e) => dispatch({ type: "setMotto", motto: e.target.value })}
           rows={3}
-          className="block w-full resize-y bg-surface p-4 text-sm outline-none"
+          className="block w-full resize-y bg-surface px-4 pt-1 pb-4 text-sm leading-relaxed outline-none"
         />
       </Card>
 
       <ImageStyleSettings data={data} monthKey={key} todayIso={todayIso} />
 
       <Card>
-        <h2 className="board-bar">Backup</h2>
-        <div className="space-y-3 p-4">
+        <h2 className="section-title">Backup</h2>
+        <div className="space-y-3 px-4 pt-1 pb-4">
           <p className="text-sm text-ink-soft">
             Os dados ficam salvos no servidor. O backup baixa tudo num arquivo .json; importar um backup substitui todos os
             dados atuais.
           </p>
           <div className="flex flex-wrap gap-2">
-            <a href="/api/backup" download className="rounded-lg bg-bar px-4 py-2.5 text-sm font-semibold text-bar-ink">
+            <a href="/api/backup" download className="btn btn-secondary">
               Exportar backup (.json)
             </a>
-            <button type="button" onClick={() => fileRef.current?.click()} className="rounded-lg border border-grid/30 px-4 py-2.5 text-sm font-semibold">
+            <button type="button" onClick={() => fileRef.current?.click()} className="btn btn-secondary">
               Importar backup
             </button>
             <input
@@ -193,10 +193,10 @@ export default function SettingsScreen() {
                 do arquivo? Não dá para desfazer.
               </p>
               <div className="flex gap-2">
-                <button type="button" onClick={confirmImport} className="rounded-lg bg-fail px-3 py-1.5 font-semibold text-white">
+                <button type="button" onClick={confirmImport} className="btn btn-danger">
                   Substituir
                 </button>
-                <button type="button" onClick={() => setPendingImport(null)} className="rounded-lg border border-grid/30 px-3 py-1.5">
+                <button type="button" onClick={() => setPendingImport(null)} className="btn btn-secondary">
                   Cancelar
                 </button>
               </div>
@@ -207,10 +207,10 @@ export default function SettingsScreen() {
       </Card>
 
       <Card>
-        <h2 className="board-bar">Conta</h2>
-        <div className="flex items-center justify-between gap-3 p-4 text-sm">
+        <h2 className="section-title">Conta</h2>
+        <div className="flex items-center justify-between gap-3 px-4 pt-1 pb-4 text-sm">
           <span className="truncate text-ink-soft">{email ?? "…"}</span>
-          <button type="button" onClick={() => logout()} className="rounded-lg border border-grid/30 px-4 py-2 font-semibold">
+          <button type="button" onClick={() => logout()} className="btn btn-secondary">
             Sair
           </button>
         </div>

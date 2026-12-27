@@ -15,7 +15,7 @@ export default function SyncStatus() {
       : sync.status === "offline"
         ? "Sem conexão · só leitura"
         : sync.message;
-  const tone = sync.status === "error" ? "bg-fail text-white" : "bg-bar text-bar-ink";
+  const tone = sync.status === "error" ? "bg-fail text-mark-ink" : "bg-ink text-paper";
 
   return (
     <div

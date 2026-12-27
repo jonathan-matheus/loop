@@ -23,7 +23,7 @@ import { KeyGoals, Motto, Notes } from "./BoardPanels";
 import DaySheet from "./DaySheet";
 import HabitWheel from "./HabitWheel";
 import MonthNav from "./MonthNav";
-import { Card, PageHeader, Skeleton } from "./ui";
+import { Card, PageHeader, PeriodNav, Segmented, Skeleton } from "./ui";
 
 /** The wheel screen: the same board for a month or a week, switched by "Mês | Semana". */
 export default function MonthScreen() {
@@ -86,26 +86,37 @@ export default function MonthScreen() {
       <PageHeader title={isWeek ? "Planejamento semanal" : "Planejamento mensal"} subtitle={subtitle} />
 
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <PeriodToggle mode={mode} onChange={switchTo} />
-          {isWeek ? (
-            <WeekNav start={start} thisWeek={thisWeek} />
-          ) : (
-            <MonthNav monthKey={key} todayKey={today.key} />
-          )}
+        {/* phones: toggle and export on one line, the period below; wide: all on one line */}
+        <div className="contents sm:flex sm:flex-wrap sm:items-center sm:gap-3">
+          <Segmented
+            label="Período da roda"
+            value={mode}
+            options={[
+              { value: "month", label: "Mês" },
+              { value: "week", label: "Semana" },
+            ]}
+            onChange={switchTo}
+          />
+          <div className="order-last flex w-full justify-center sm:order-none sm:w-auto">
+            {isWeek ? (
+              <WeekNav start={start} thisWeek={thisWeek} />
+            ) : (
+              <MonthNav monthKey={key} todayKey={today.key} />
+            )}
+          </div>
         </div>
         <button
           type="button"
           onClick={share}
           disabled={sharing || wheel.rings.length === 0}
-          className="rounded-lg bg-bar px-4 py-2.5 text-sm font-semibold text-bar-ink disabled:opacity-40"
+          className="btn btn-primary"
         >
           {sharing ? "Gerando…" : "Exportar imagem"}
         </button>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <section aria-label="Hábitos" className="rounded-2xl border border-grid/25 bg-surface p-2 sm:p-4">
+        <section aria-label="Hábitos" className="self-start rounded-xl border border-grid/25 bg-surface p-2 shadow-[0_1px_3px_rgb(37_34_30/0.05)] sm:p-4">
           <HabitWheel wheel={wheel} onCell={onCell} onDay={setSheet} />
           <p className="px-2 pb-1 text-center text-xs text-ink-soft">
             Toque num dia para marcar <span className="text-done">✓ feito</span> ou{" "}
@@ -133,48 +144,16 @@ export default function MonthScreen() {
   );
 }
 
-function PeriodToggle({ mode, onChange }: { mode: WheelMode; onChange: (m: WheelMode) => void }) {
-  const options: { value: WheelMode; label: string }[] = [
-    { value: "month", label: "Mês" },
-    { value: "week", label: "Semana" },
-  ];
-  return (
-    <div role="radiogroup" aria-label="Período da roda" className="flex rounded-lg border border-grid/25 bg-surface p-0.5">
-      {options.map((o) => (
-        <button
-          key={o.value}
-          type="button"
-          role="radio"
-          aria-checked={mode === o.value}
-          onClick={() => onChange(o.value)}
-          className={`rounded-md px-3 py-1.5 text-sm font-semibold transition ${
-            mode === o.value ? "bg-bar text-bar-ink" : "text-ink-soft hover:text-ink"
-          }`}
-        >
-          {o.label}
-        </button>
-      ))}
-    </div>
-  );
-}
-
 function WeekNav({ start, thisWeek }: { start: string; thisWeek: string }) {
-  const btn = "grid h-10 w-10 place-items-center rounded-lg border border-grid/25 bg-surface text-lg hover:bg-future";
   return (
-    <div className="flex items-center gap-2">
-      <button type="button" className={btn} aria-label="Semana anterior" onClick={() => setViewWeek(addDays(start, -7))}>
-        ‹
-      </button>
-      <span className="min-w-36 text-center font-semibold">{weekLabel(start)}</span>
-      <button type="button" className={btn} aria-label="Próxima semana" onClick={() => setViewWeek(addDays(start, 7))}>
-        ›
-      </button>
-      {start !== thisWeek && (
-        <button type="button" className="ml-1 rounded-lg px-2 py-2 text-sm font-semibold text-done" onClick={() => setViewWeek(null)}>
-          Hoje
-        </button>
-      )}
-    </div>
+    <PeriodNav
+      label={weekLabel(start)}
+      prevLabel="Semana anterior"
+      nextLabel="Próxima semana"
+      onPrev={() => setViewWeek(addDays(start, -7))}
+      onNext={() => setViewWeek(addDays(start, 7))}
+      onToday={start !== thisWeek ? () => setViewWeek(null) : undefined}
+    />
   );
 }
 
@@ -183,7 +162,7 @@ function WeekSummary({ week }: { week: WeekView }) {
   const full = week.days.filter((d) => d.possible > 0 && d.done === d.possible).length;
   return (
     <Card>
-      <h2 className="board-bar">Resumo da semana</h2>
+      <h2 className="section-title">Resumo da semana</h2>
       {week.rows.length === 0 ? (
         <p className="p-4 text-sm text-ink-soft">Nenhum hábito nesta semana.</p>
       ) : (
@@ -192,8 +171,8 @@ function WeekSummary({ week }: { week: WeekView }) {
             const rate = r.possible ? r.done / r.possible : 0;
             return (
               <li key={r.id} className="flex items-center gap-3 px-4 py-2.5">
-                <span className="w-4 text-xs font-bold text-ink-soft">{i + 1}.</span>
-                <span className="min-w-0 flex-1 truncate font-marker">{r.name}</span>
+                <span className="w-4 text-xs text-ink-soft">{i + 1}.</span>
+                <span className="min-w-0 flex-1 truncate text-sm font-medium">{r.name}</span>
                 <span className="text-xs text-ink-soft">
                   {r.done}/{r.possible}
                 </span>

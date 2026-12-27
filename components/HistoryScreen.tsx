@@ -34,23 +34,23 @@ export default function HistoryScreen() {
                   setViewKey(key);
                   router.push("/mes");
                 }}
-                className="w-full rounded-xl border border-grid/25 bg-surface p-4 text-left hover:border-grid/50"
+                className="w-full rounded-xl border border-grid/25 bg-surface p-5 text-left shadow-[0_1px_3px_rgb(37_34_30/0.05)] transition hover:border-grid/60"
               >
                 <div className="mb-3 flex items-baseline justify-between">
-                  <h2 className="text-lg font-bold">{monthLabel(key)}</h2>
-                  <span className="text-2xl font-bold text-done">{percent(s.rate)}</span>
+                  <h2 className="text-base font-semibold">{monthLabel(key)}</h2>
+                  <span className="text-xl font-bold tabular-nums">{percent(s.rate)}</span>
                 </div>
                 {s.habits.length === 0 ? (
                   <p className="text-sm text-ink-soft">Sem hábitos.</p>
                 ) : (
-                  <ul className="space-y-2">
+                  <ul className="space-y-3 sm:space-y-2">
                     {s.habits.map((h) => (
-                      <li key={h.id} className="grid grid-cols-[minmax(0,9rem)_1fr_auto] items-center gap-3 text-sm">
+                      <li key={h.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 text-sm sm:grid-cols-[minmax(0,9rem)_1fr_auto]">
                         <span className="truncate">{h.name}</span>
-                        <span className="h-2.5 overflow-hidden rounded-full bg-future">
+                        <span className="order-last col-span-2 h-1.5 sm:order-none sm:col-span-1 overflow-hidden rounded-full bg-future">
                           <span className="block h-full rounded-full bg-done" style={{ width: percent(h.rate) }} />
                         </span>
-                        <span className="w-32 whitespace-nowrap text-right tabular-nums text-ink-soft">
+                        <span className="whitespace-nowrap text-right tabular-nums text-ink-soft sm:w-32">
                           {percent(h.rate)}
                           {key === todayKey && h.streak > 1 && <span className="text-done"> · {h.streak} seguidos</span>}
                         </span>

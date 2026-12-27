@@ -16,8 +16,8 @@ As telas (`components/*Screen.tsx`) são **client components** (`"use client"`):
 Todas são pré-renderizadas no build (HTML estático). Antes delas, o `proxy.ts` manda para `/login` quem não tem o
 cookie de sessão.
 
-O `layout.tsx` carrega as fontes (Geist para o texto e Permanent Marker para a letra de pincel do quadro),
-a `TabBar` fixa embaixo e o componente que registra o service worker.
+O `layout.tsx` carrega as fontes (Inter para o app; Geist e Permanent Marker só para a imagem exportada),
+a `TabBar` (embaixo no celular, menu lateral em telas largas; o `AppFrame` reserva o espaço dela) e o componente que registra o service worker.
 
 ## Fluxo de uma marcação
 

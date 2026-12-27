@@ -54,17 +54,17 @@ export default function LegacyData() {
   }
 
   return (
-    <aside role="alert" className="mx-auto mb-5 max-w-xl space-y-2 rounded-xl border border-done/50 bg-surface p-4 text-sm">
+    <aside role="alert" className="mx-auto mb-5 max-w-xl space-y-2 rounded-xl border border-accent/50 bg-surface p-4 text-sm">
       <p>
         Este aparelho ainda tem <strong>{count} mês(es)</strong> salvos da versão antiga do Loop, que guardava tudo só no
         navegador.
       </p>
       {serverEmpty ? (
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={upload} className="rounded-lg bg-done px-3 py-1.5 font-semibold text-white">
+          <button type="button" onClick={upload} className="btn btn-primary">
             Enviar para o servidor
           </button>
-          <button type="button" onClick={download} className="rounded-lg border border-grid/30 px-3 py-1.5">
+          <button type="button" onClick={download} className="btn btn-secondary">
             Baixar arquivo
           </button>
         </div>
@@ -74,10 +74,10 @@ export default function LegacyData() {
             O servidor já tem dados, então nada foi misturado. Baixe o arquivo e, se quiser, importe-o em Ajustes.
           </p>
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={download} className="rounded-lg bg-bar px-3 py-1.5 font-semibold text-bar-ink">
+            <button type="button" onClick={download} className="btn btn-primary">
               Baixar arquivo
             </button>
-            <button type="button" onClick={forget} className="rounded-lg border border-grid/30 px-3 py-1.5">
+            <button type="button" onClick={forget} className="btn btn-secondary">
               Já guardei, apagar deste aparelho
             </button>
           </div>

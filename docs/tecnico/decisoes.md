@@ -33,6 +33,12 @@ a última cópia vinda do servidor (`loop:cache`), nunca a versão oficial.
 ### Store externo com `useSyncExternalStore`, sem biblioteca
 **Por quê:** React puro (material de estudo), sem efeito colateral na renderização e sem erro de hidratação. Ver [Estado](estado.md).
 
+### Visual inspirado no Todoist (dez/2026)
+**Por quê:** pedido do usuário; o app ficou mais leve que a cópia do quadro de papel. As cores são variáveis em
+`app/globals.css`: `--accent` (tomate) é só para ações e menu; `--done` e `--fail` são só para marcações.
+A fonte é a Inter, livre, no lugar da Graphik do Todoist, que é paga. O quadro de papel continua no modelo **Quadro**
+da imagem exportada.
+
 ### Tela "Hoje" separada da roda
 **Por quê:** no celular as casas internas da roda têm cerca de 9 px. O uso diário precisa de botões grandes; a roda fica para
 visualizar e corrigir dias passados.

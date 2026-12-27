@@ -34,17 +34,17 @@ export default function DaySheet({
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-md rounded-t-2xl bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-xl sm:rounded-2xl"
       >
-        <div className="mb-4 flex items-center justify-between">
+        <div className="mb-3 flex items-center justify-between gap-3">
           <h2 className="text-lg font-bold first-letter:uppercase">{title}</h2>
-          <button type="button" onClick={onClose} className="rounded-lg px-3 py-1.5 text-sm font-semibold text-ink-soft hover:bg-future">
+          <button type="button" onClick={onClose} className="btn btn-secondary">
             Fechar
           </button>
         </div>
-        <ul className="space-y-2">
+        <ul className="divide-y divide-grid/20">
           {month.habits.map((h, i) => (
-            <li key={h.id} className="flex items-center justify-between gap-3">
-              <span className="truncate">
-                <span className="mr-1.5 text-sm font-bold text-ink-soft">{i + 1}.</span>
+            <li key={h.id} className="flex items-center justify-between gap-3 py-2">
+              <span className="truncate font-medium">
+                <span className="mr-1.5 text-sm font-normal text-ink-soft">{i + 1}.</span>
                 {h.name}
               </span>
               <MarkToggle

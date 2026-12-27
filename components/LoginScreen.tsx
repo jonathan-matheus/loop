@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore, type FormEvent } from "react";
-import { Card, PageHeader } from "./ui";
+import { Card, Logo, PageHeader } from "./ui";
 
 /** Messages for ?erro=… (set by the API when the form was posted without JavaScript). */
 const ERRORS: Record<string, string> = {
@@ -12,7 +12,7 @@ const ERRORS: Record<string, string> = {
 };
 const noop = () => () => {};
 
-const field = "block w-full rounded-lg border border-grid/25 bg-paper px-3 py-2.5 outline-none focus:border-done";
+const field = "field block w-full py-2.5";
 
 export default function LoginScreen() {
   const [error, setError] = useState<string | null>(null);
@@ -49,6 +49,9 @@ export default function LoginScreen() {
 
   return (
     <main className="mx-auto max-w-sm pt-10">
+      <div className="mb-8">
+        <Logo />
+      </div>
       <PageHeader title="Entrar" />
       <Card>
         {/* method/action make it work even before JavaScript loads (password never in the URL) */}
@@ -66,7 +69,7 @@ export default function LoginScreen() {
               {shown}
             </p>
           )}
-          <button type="submit" disabled={busy} className="w-full rounded-lg bg-done py-2.5 font-semibold text-white disabled:opacity-50">
+          <button type="submit" disabled={busy} className="btn btn-primary w-full py-2.5">
             {busy ? "Entrando…" : "Entrar"}
           </button>
         </form>

@@ -5,15 +5,16 @@ import { splitIsoDate, weekdayLabel } from "@/lib/dates";
 import { resolveMonth } from "@/lib/model";
 import { streak } from "@/lib/stats";
 import { dispatch, setViewWeek, setWheelMode, useData, useToday } from "@/lib/store";
-import { PageHeader, Skeleton } from "./ui";
+import { MAX_HABITS } from "@/lib/types";
+import { Icon, MarkCircle, PageHeader, Skeleton } from "./ui";
 
 const LOOK = {
-  none: { badge: "—", cls: "border-grid/25 bg-surface", hint: "toque para marcar" },
-  done: { badge: "✓", cls: "border-done bg-done text-white", hint: "feito" },
-  fail: { badge: "✗", cls: "border-fail bg-fail text-white", hint: "falhou" },
+  none: { name: "", hint: "text-ink-soft", text: "toque para marcar" },
+  done: { name: "text-ink-soft line-through decoration-grid", hint: "text-done", text: "feito" },
+  fail: { name: "text-ink-soft", hint: "text-fail", text: "falhou" },
 } as const;
 
-/** Daily use: one big button per habit, tap cycles — → ✓ → ✗ → —. */
+/** Daily use: a task list, the whole row is the button. Tap cycles — → ✓ → ✗ → —. */
 export default function TodayScreen() {
   const data = useData();
   const todayIso = useToday();
@@ -24,30 +25,35 @@ export default function TodayScreen() {
   const done = month.habits.filter((h) => month.marks[h.id]?.[day] === "done").length;
 
   return (
-    <main className="mx-auto max-w-md">
+    <main className="mx-auto max-w-2xl">
       <PageHeader
         title="Hoje"
         subtitle={weekdayLabel(todayIso)}
         right={
           month.habits.length > 0 && (
-            <p className="text-right">
-              <span className="text-3xl font-bold text-done">{done}</span>
-              <span className="text-ink-soft">/{month.habits.length}</span>
+            <p className="text-sm text-ink-soft tabular-nums">
+              <strong className="text-xl font-bold text-ink">{done}</strong> de {month.habits.length}
             </p>
           )
         }
       />
 
+      {month.habits.length > 0 && (
+        <div className="mb-3 h-1.5 overflow-hidden rounded-full bg-future" aria-hidden>
+          <div className="h-full rounded-full bg-done transition-[width] duration-300" style={{ width: `${(done / month.habits.length) * 100}%` }} />
+        </div>
+      )}
+
       {month.habits.length === 0 ? (
-        <div className="rounded-xl border-2 border-dashed border-grid/30 p-6 text-center">
-          <p className="mb-4 text-ink-soft">Nenhum hábito neste mês ainda. Escreva a lista, como no quadro.</p>
-          <Link href="/ajustes" className="inline-block rounded-lg bg-done px-4 py-2.5 font-semibold text-white">
+        <div className="rounded-xl bg-accent-soft p-8 text-center">
+          <p className="mb-4">Nenhum hábito neste mês ainda. Comece pela sua lista.</p>
+          <Link href="/ajustes" className="btn btn-primary">
             Adicionar hábitos
           </Link>
         </div>
       ) : (
-        <ul className="space-y-3">
-          {month.habits.map((h, i) => {
+        <ul className="divide-y divide-grid/20 border-b border-grid/20">
+          {month.habits.map((h) => {
             const mark = month.marks[h.id]?.[day] ?? "none";
             const look = LOOK[mark];
             const s = streak(data, h.id, todayIso);
@@ -56,18 +62,20 @@ export default function TodayScreen() {
                 <button
                   type="button"
                   onClick={() => dispatch({ type: "cycleMark", key, habitId: h.id, day })}
-                  className={`flex w-full items-center gap-4 rounded-xl border-2 p-4 text-left transition active:scale-[0.98] ${look.cls}`}
+                  className="flex w-full items-center gap-3.5 rounded-lg px-2 py-3.5 text-left transition-colors hover:bg-future/60 active:bg-future"
                 >
-                  <span className="w-5 text-sm font-bold opacity-70">{i + 1}.</span>
-                  <span className="flex-1">
-                    <span className="block font-marker text-xl leading-tight">{h.name}</span>
-                    <span className="text-xs opacity-80">
-                      {look.hint}
-                      {s > 1 && ` · ${s} dias seguidos`}
+                  <MarkCircle status={mark} />
+                  <span className="min-w-0 flex-1">
+                    <span className={`block leading-snug font-medium break-words ${look.name}`}>{h.name}</span>
+                    <span className="mt-0.5 flex flex-wrap items-center gap-x-3 text-xs text-ink-soft">
+                      <span className={look.hint}>{look.text}</span>
+                      {s > 1 && (
+                        <span className="inline-flex items-center gap-1">
+                          <Icon name="repeat" className="size-3.5" />
+                          {s} dias seguidos
+                        </span>
+                      )}
                     </span>
-                  </span>
-                  <span className="text-3xl font-bold" aria-hidden>
-                    {look.badge}
                   </span>
                 </button>
               </li>
@@ -76,23 +84,32 @@ export default function TodayScreen() {
         </ul>
       )}
 
-      <p className="mt-6 flex justify-center gap-6 text-sm">
+      {month.habits.length > 0 && month.habits.length < MAX_HABITS && (
+        <Link href="/ajustes" className="group flex items-center gap-3.5 rounded-lg px-2 py-3 text-sm text-ink-soft hover:text-accent">
+          <span className="grid size-6 place-items-center rounded-full text-accent group-hover:bg-accent group-hover:text-accent-ink">
+            <Icon name="plus" className="size-4.5" />
+          </span>
+          Adicionar hábito
+        </Link>
+      )}
+
+      <p className="mt-6 flex gap-6 px-2 text-sm">
         <Link
           href="/mes"
           onClick={() => {
             setViewWeek(null);
             setWheelMode("week");
           }}
-          className="font-semibold text-done underline-offset-4 hover:underline"
+          className="font-semibold text-accent underline-offset-4 hover:underline"
         >
-          Roda da semana →
+          Roda da semana
         </Link>
         <Link
           href="/mes"
           onClick={() => setWheelMode("month")}
-          className="font-semibold text-done underline-offset-4 hover:underline"
+          className="font-semibold text-accent underline-offset-4 hover:underline"
         >
-          Roda do mês →
+          Roda do mês
         </Link>
       </p>
     </main>

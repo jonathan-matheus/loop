@@ -32,7 +32,7 @@ export default function HabitWheel({ wheel, onCell, onDay }: Props) {
   const n = slices.length;
   const ringCount = Math.max(rings.length, 1);
   const ringWidth = (WHEEL.rOuter - WHEEL.rInner) / ringCount;
-  const labelSize = Math.min(ringWidth * 0.78, 15);
+  const labelSize = Math.min(ringWidth * 0.72, 13);
   const week = n <= 7;
 
   function handleClick(e: MouseEvent<SVGSVGElement>) {
@@ -54,7 +54,7 @@ export default function HabitWheel({ wheel, onCell, onDay }: Props) {
       onClick={handleClick}
     >
       {/* cells: one ring per habit, one slice per day */}
-      <g stroke="var(--grid)" strokeWidth={0.6} strokeOpacity={0.55}>
+      <g stroke="var(--grid)" strokeWidth={0.6} strokeOpacity={0.6}>
         {rings.map((habit, ring) =>
           slices.map((s, i) => {
             const exists = habit.id in s.marks;
@@ -134,13 +134,13 @@ export default function HabitWheel({ wheel, onCell, onDay }: Props) {
             dominantBaseline="central"
             fontSize={labelSize}
             fill="var(--ink)"
-            style={{ fontFamily: "var(--font-marker)" }}
+            fontWeight={600}
             pointerEvents="none"
           >
-            <tspan fill="var(--ink-soft)" fontFamily="var(--font-geist-sans)" fontWeight={700} fontSize={labelSize * 0.8}>
+            <tspan fill="var(--ink-soft)" fontWeight={500} fontSize={labelSize * 0.8}>
               {ring + 1}.{" "}
             </tspan>
-            {shortName(habit.name).toUpperCase()}
+            {shortName(habit.name)}
           </text>
         );
       })}
@@ -154,12 +154,12 @@ export default function HabitWheel({ wheel, onCell, onDay }: Props) {
           x={WHEEL.cx}
           y={WHEEL.cy}
           fontSize={center.line1.length > 10 ? 12 : center.line1.length > 7 ? 14 : 17}
-          style={{ fontFamily: "var(--font-marker)" }}
+          fontWeight={700}
           dominantBaseline="central"
         >
           {center.line1}
         </text>
-        <text x={WHEEL.cx} y={WHEEL.cy + 22} fontSize={16} style={{ fontFamily: "var(--font-marker)" }} dominantBaseline="central">
+        <text x={WHEEL.cx} y={WHEEL.cy + 22} fontSize={16} fontWeight={700} dominantBaseline="central">
           {center.line2}
         </text>
       </g>

@@ -10,6 +10,17 @@ Versões no formato **MAJOR.MINOR.PATCH** ([SemVer](https://semver.org/lang/pt-B
 Cada versão é um commit na `main` com a tag `vX.Y.Z` (`git tag -a`), a versão no `package.json` e a imagem
 `loop:X.Y.Z` enviada para a VPS (`deploy/enviar.sh`).
 
+## [0.9.0] - 2026-12-27
+
+### Alterado
+- **Visual novo**, com o Todoist como referência: fundo claro e quente, fonte Inter, linhas finas e uma cor de destaque
+  (vermelho-tomate) para botões e menu. Verde e vermelho continuam sendo só "fez" e "falhou".
+- **Hoje** virou uma lista de tarefas com círculo de marcar, barra de progresso e atalho "Adicionar hábito". O toque
+  continua igual: — → ✓ → ✗ → —.
+- **Menu lateral** em telas largas; no celular a barra continua embaixo.
+- Títulos das seções sem a barra preta; a roda usa a mesma fonte do app.
+- A imagem exportada **não mudou**: os modelos continuam com as próprias cores e fontes.
+
 ## [0.8.0] - 2026-12-14
 
 ### Adicionado

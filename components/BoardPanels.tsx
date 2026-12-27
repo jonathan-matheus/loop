@@ -4,26 +4,26 @@ import { useEffect, useState } from "react";
 import { dispatch } from "@/lib/store";
 import { LIMITS } from "@/lib/validation";
 import { MAX_GOALS, type GoalStatus, type MonthData } from "@/lib/types";
-import { Card } from "./ui";
+import { Card, Icon, MarkCircle } from "./ui";
 
-const GOAL_LOOK: Record<GoalStatus, { text: string; cls: string; label: string }> = {
-  none: { text: "—", cls: "text-ink-soft", label: "sem resultado" },
-  done: { text: "✓", cls: "text-done", label: "cumprida" },
-  fail: { text: "✗", cls: "text-fail", label: "não cumprida" },
+const GOAL_LABEL: Record<GoalStatus, string> = {
+  none: "sem resultado",
+  done: "cumprida",
+  fail: "não cumprida",
 };
 
 /** "Observações": the month's results, free text. */
 export function Notes({ monthKey, month }: { monthKey: string; month: MonthData }) {
   return (
     <Card>
-      <h2 className="board-bar">Observações</h2>
+      <h2 className="section-title">Observações</h2>
       <textarea
         value={month.notes}
         maxLength={LIMITS.notes}
         onChange={(e) => dispatch({ type: "setNotes", key: monthKey, notes: e.target.value })}
         placeholder={"Resultados do mês…\nEx.: emagreci 3 kg, terminei o curso de HTML"}
         rows={4}
-        className="block w-full resize-y bg-[repeating-linear-gradient(to_bottom,transparent_0,transparent_2.2rem,color-mix(in_srgb,var(--grid)_25%,transparent)_2.2rem,color-mix(in_srgb,var(--grid)_25%,transparent)_calc(2.2rem+1px))] bg-surface px-3 py-1.5 font-marker text-xl leading-[2.2rem] text-done outline-none placeholder:font-sans placeholder:text-sm placeholder:text-ink-soft/70"
+        className="block w-full resize-y bg-surface px-4 pt-1 pb-4 text-sm leading-relaxed outline-none placeholder:text-ink-soft"
       />
     </Card>
   );
@@ -64,15 +64,14 @@ export function KeyGoals({ monthKey, month }: { monthKey: string; month: MonthDa
 
   return (
     <Card>
-      <h2 className="board-bar">Metas chave</h2>
+      <h2 className="section-title">Metas chave</h2>
       {goals.length > 0 && (
-        <ol className="divide-y divide-grid/25">
+        <ol className="divide-y divide-grid/20">
           {goals.map((g, i) => {
-            const look = GOAL_LOOK[g.status];
+            const label = GOAL_LABEL[g.status];
             const asking = confirming === i;
             return (
-              <li key={i} className="flex items-center gap-1.5 px-3 py-1.5">
-                <span className="w-5 shrink-0 text-xs font-bold text-ink-soft">{i + 1}.</span>
+              <li key={i} className="flex items-center gap-1 px-2 py-1">
                 <input
                   value={g.text}
                   maxLength={LIMITS.goalText}
@@ -83,17 +82,17 @@ export function KeyGoals({ monthKey, month }: { monthKey: string; month: MonthDa
                   }}
                   placeholder="Escreva a meta…"
                   aria-label={`Texto da meta ${i + 1}`}
-                  className="min-w-0 flex-1 rounded-md border border-grid/40 bg-transparent px-2.5 py-2 text-sm outline-none placeholder:text-ink-soft/60 focus:border-done"
+                  className="order-2 min-w-0 flex-1 rounded-md border border-transparent bg-transparent px-1.5 py-2 text-sm outline-none placeholder:text-ink-soft focus:border-grid/50"
                 />
                 <button
                   type="button"
                   onClick={() => dispatch({ type: "cycleGoal", key: monthKey, index: i })}
                   disabled={!g.text.trim() && g.status === "none"}
                   title={g.text.trim() ? "Toque para mudar: — sem resultado, ✓ cumprida, ✗ não cumprida" : "Escreva a meta primeiro"}
-                  aria-label={`Meta ${i + 1}${g.text ? ` (${g.text})` : ""}: ${look.label}. Toque para mudar.`}
-                  className={`grid size-10 shrink-0 place-items-center rounded-md border border-grid/40 font-marker text-2xl hover:bg-future/60 disabled:opacity-30 disabled:hover:bg-transparent ${look.cls}`}
+                  aria-label={`Meta ${i + 1}${g.text ? ` (${g.text})` : ""}: ${label}. Toque para mudar.`}
+                  className="order-1 grid size-10 shrink-0 place-items-center rounded-full hover:bg-future disabled:opacity-40 disabled:hover:bg-transparent"
                 >
-                  {look.text}
+                  <MarkCircle status={g.status} className="size-5" />
                 </button>
                 <button
                   type="button"
@@ -102,18 +101,18 @@ export function KeyGoals({ monthKey, month }: { monthKey: string; month: MonthDa
                   title={asking ? "Toque de novo para remover" : "Remover meta"}
                   className={
                     asking
-                      ? "h-10 shrink-0 rounded-md bg-fail px-2 text-xs font-bold text-white"
-                      : "grid size-8 shrink-0 place-items-center rounded-md text-lg text-ink-soft hover:bg-fail/15 hover:text-fail"
+                      ? "order-3 h-10 shrink-0 rounded-md bg-fail px-2 text-xs font-bold text-mark-ink"
+                      : "order-3 grid size-8 shrink-0 place-items-center rounded-md text-lg text-ink-soft hover:bg-fail/15 hover:text-fail"
                   }
                 >
-                  {asking ? "Remover?" : "×"}
+                  {asking ? "Remover?" : <Icon name="x" className="size-4" />}
                 </button>
               </li>
             );
           })}
         </ol>
       )}
-      <div className="flex items-center justify-between gap-3 px-3 py-2">
+      <div className="flex items-center justify-between gap-3 px-4 py-2.5">
         <p className="text-xs text-ink-soft">
           {goals.length === 0
             ? "Nenhuma meta neste mês ainda."
@@ -123,9 +122,10 @@ export function KeyGoals({ monthKey, month }: { monthKey: string; month: MonthDa
           <button
             type="button"
             onClick={add}
-            className="shrink-0 rounded-md border border-grid/40 px-3 py-1.5 text-sm font-semibold text-done hover:bg-future/60"
+            className="inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1.5 text-sm font-semibold text-accent hover:bg-accent-soft"
           >
-            + Adicionar meta
+            <Icon name="plus" className="size-4" />
+            Adicionar meta
           </button>
         ) : (
           <p className="text-xs text-ink-soft">Limite de {MAX_GOALS} metas.</p>
@@ -138,9 +138,9 @@ export function KeyGoals({ monthKey, month }: { monthKey: string; month: MonthDa
 export function Motto({ motto }: { motto: string }) {
   if (!motto.trim()) return null;
   return (
-    <figure className="text-right">
-      <figcaption className="text-sm font-extrabold tracking-wide uppercase">Disciplina:</figcaption>
-      <blockquote className="text-sm text-ink-soft italic">“{motto}”</blockquote>
+    <figure className="rounded-xl bg-accent-soft p-4">
+      <figcaption className="text-sm font-semibold">Disciplina</figcaption>
+      <blockquote className="mt-1 text-sm">“{motto}”</blockquote>
     </figure>
   );
 }
