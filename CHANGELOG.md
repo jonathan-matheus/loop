@@ -12,6 +12,8 @@ Cada versão entra na `main` por pull request e, depois do merge, ganha a tag `v
 
 ## [Não lançado]
 
+## [0.10.0] - 2026-12-27
+
 ### Adicionado
 - **O dia fecha sozinho:** hábito que não foi marcado até o fim do dia vira ✗. Vale também para os dias vazios que já
   passaram nos meses usados. O ✗ automático pode ser corrigido para ✓ na tela Mês.
@@ -23,9 +25,12 @@ Cada versão entra na `main` por pull request e, depois do merge, ganha a tag `v
 
 ### Desenvolvimento
 - **Husky:** antes de cada commit rodam todos os testes e o linter; se algo falhar, o commit é cancelado.
-- **Testes:** de 57 para 90, agora também com login, sessões, rotas da API, sequências, datas e geometria. No CI, faltar o
+- **Testes:** de 57 para 103, agora também com login, sessões, rotas da API, sequências, datas e geometria. No CI, faltar o
   banco é erro em vez de pular os testes.
 - **Licença MIT.**
+- **Documentação:** README com imagens, capturas novas, guia do usuário e páginas técnicas de acordo com o app atual; o
+  site usa as cores do app.
+- **GitHub Flow:** mudanças só por pull request; trabalho com muitas etapas começa por um `PLANO.md`.
 - **CI:** cada pull request roda o linter e os testes no GitHub Actions (`.github/workflows/ci.yml`).
 
 ### Alterado
