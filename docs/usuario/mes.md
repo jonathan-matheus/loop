@@ -41,7 +41,7 @@ reescreve a lista no quadro. Nada é salvo até você marcar alguma coisa nele.
 
 ## Observações
 
-Campo livre para os resultados do mês, escrito em verde como no quadro. Exemplos: "Emagreci 3 kg", "Terminei o curso de HTML".
+Campo livre para os resultados do mês. Na imagem do modelo **Quadro**, eles saem em verde, como no quadro de papel. Exemplos: "Emagreci 3 kg", "Terminei o curso de HTML".
 
 ## Metas chave
 
@@ -49,7 +49,7 @@ As metas do mês, quantas você quiser (até 20). Só existem na roda do mês; a
 
 - **Adicionar:** toque em **+ Adicionar meta** e escreva. Salva sozinho enquanto você digita. Na última meta, **Enter**
   já abre a próxima.
-- **Marcar o resultado:** no quadradinho ao lado: **—** (sem resultado) → <span class="feito">✓ cumprida</span> →
+- **Marcar o resultado:** toque no círculo ao lado da meta: **—** (sem resultado) → <span class="feito">✓ cumprida</span> →
   <span class="falhou">✗ não cumprida</span> → **—**. Ele só fica ativo depois que a meta tem texto.
 - **Remover:** toque no **×** da linha. Se a meta tem texto, o botão vira **Remover?**: toque de novo em até 6
   segundos para confirmar.
