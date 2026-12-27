@@ -35,17 +35,19 @@ O banco sobe junto (`db`). As migrações rodam sozinhas quando o servidor inici
 
 ## Produção na VPS
 
-O Loop roda numa VPS, só em `127.0.0.1` do servidor, e é acessado por um túnel SSH. Nada fica exposto na internet.
-Nesta página, `<vps>` é o apelido do servidor no `~/.ssh/config`, `<pasta>` é onde o Loop fica nele e `<porta>` é a porta
+O Loop roda numa VPS, atrás de um Caddy que cuida do HTTPS e recebe os acessos do subdomínio. O app e o banco não abrem
+porta na internet. O túnel SSH continua como entrada reserva. Nesta página, `<dominio>` é o endereço público, `<vps>` é o apelido do servidor no `~/.ssh/config`, `<pasta>` é onde o Loop fica nele e `<porta>` é a porta
 local do app.
 
 | Onde | O quê |
 |---|---|
 | VPS `<pasta>/` | `compose.yml`, `.env` (chmod 600), `backup.sh`, `data/postgres/` |
-| VPS `127.0.0.1:<porta>` | o app (container `loop-app`, somente leitura, sem privilégios) |
+| Caddy, portas 80 e 443 | HTTPS de `<dominio>`, repassado para `loop-app:8080` pela rede `loop-proxy` |
+| Rede `loop-proxy` | só o Caddy e o app: outro site da VPS não alcança o Loop por dentro |
+| VPS `127.0.0.1:<porta>` | o app, para o túnel (container `loop-app`, somente leitura, sem privilégios) |
 | Container `loop-db` | PostgreSQL 18.7, sem porta exposta, só na rede interna do compose |
 | Pasta de backups, `AAAA-MM-DD/` | `pg_dump` diário, de madrugada (`loop-backup.timer`); guarda 7 dias |
-| PC | túnel SSH → `http://localhost:<porta>` |
+| PC | túnel SSH, se o Caddy falhar → `http://localhost:<porta>` |
 
 Os arquivos de referência estão em `deploy/` no repositório.
 
@@ -55,7 +57,7 @@ Os dois containers têm limite de memória (512 MB no app, 384 MB no banco), de 
 ### Primeira vez
 
 Antes, preencha no `.env` do PC: `LOOP_VPS` (o apelido do SSH), `LOOP_VPS_PASTA` (o caminho completo da pasta na VPS) e, se
-quiser outro horário, `LOOP_BACKUP_HORARIO`. Esses valores nunca vão para o git.
+quiser outro horário, `LOOP_BACKUP_HORARIO`. Para o acesso público, preencha também `LOOP_DOMINIO`. Esses valores nunca vão para o git.
 
 ```bash
 deploy/enviar.sh                       # no PC: monta loop:<versão>, envia a imagem e os arquivos
@@ -68,6 +70,33 @@ docker compose up -d                   # as migrações rodam sozinhas
 systemctl daemon-reload && systemctl enable --now loop-backup.timer
 docker exec -it loop-app node scripts/set-user.mjs voce@exemplo.com   # cria o usuário (pede a senha)
 ```
+
+### Subdomínio e HTTPS
+
+O Caddy roda em outro compose na VPS, com um arquivo por site. O `deploy/enviar.sh` preenche o modelo
+`deploy/loop.caddy` com o `LOOP_DOMINIO` e o deixa em `<pasta>/loop.caddy`.
+
+1. **DNS:** crie só o registro `A` do subdomínio. Sem `AAAA`: por IPv6, o Docker entrega todas as visitas com o mesmo IP
+   interno, e o limite de tentativas de login seria dividido entre todos.
+2. **Rede:** com o Loop no ar (é ele que cria a `loop-proxy`), ligue o Caddy a ela no compose do Caddy e recrie o container:
+
+    ```yaml
+    services:
+      caddy:
+        networks: [proxy, loop-proxy]
+    networks:
+      loop-proxy:
+        external: true
+    ```
+
+3. **Site:** copie `<pasta>/loop.caddy` para a pasta de sites do Caddy, confira com `caddy validate` e aplique com
+   `caddy reload`. O certificado sai sozinho.
+
+!!! danger "Não ligue `trusted_proxies` no Caddy"
+    Só faz sentido com outro proxy na frente dele. Sem isso, o Caddy confiaria no `X-Forwarded-For` enviado pelo
+    visitante, e o limite de tentativas de login por IP poderia ser burlado.
+
+Para tirar o Loop da internet, apague o arquivo do site no Caddy e recarregue: o app segue no ar pelo túnel.
 
 ### Versão nova
 
@@ -85,13 +114,15 @@ docker exec -it loop-app node scripts/set-user.mjs voce@exemplo.com   # cria o u
 
 ### Acesso
 
+No dia a dia, `https://<dominio>`, no celular ou no computador. Se o Caddy estiver fora do ar, pelo túnel:
+
 ```bash
 ssh -N -L <porta>:127.0.0.1:<porta> <vps>   # abre o túnel
 # http://localhost:<porta>
 ```
 
 O cookie de sessão tem a flag `Secure`; os navegadores aceitam isso em `http://localhost`, por isso o login funciona
-pelo túnel sem HTTPS. Instalar como PWA também funciona em `localhost`, mas só no PC: o celular não tem o túnel.
+pelo túnel sem HTTPS. Instalar como PWA também funciona em `localhost`, mas só no PC: no celular, use o subdomínio.
 
 ## Documentação
 

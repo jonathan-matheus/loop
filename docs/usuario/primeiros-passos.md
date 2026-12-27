@@ -4,9 +4,9 @@
 
 Abra o endereço do Loop no navegador do celular (Chrome no Android, Safari no iPhone).
 
-!!! note "Ainda sem endereço público"
-    Por enquanto o Loop só abre no computador de quem o administra. Quando ele tiver um endereço público com
-    `https://`, ele vai aparecer aqui. A instalação no celular só funciona com `https://`.
+!!! note "Qual é o endereço?"
+    Cada Loop tem o seu: peça a quem administra o servidor. Ele começa com `https://`, sem o que a instalação no
+    celular não funciona.
 
 ## 2. Instalar na tela inicial
 
