@@ -1,11 +1,27 @@
 # Loop · monthly habit wheel
 
+[![CI](https://github.com/jonathan-matheus/loop/actions/workflows/ci.yml/badge.svg)](https://github.com/jonathan-matheus/loop/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-cf4332.svg)](LICENSE)
+
 A habit tracker that turns a paper "monthly planning" whiteboard into a phone app.
 Each **slice** of the wheel is a day of the month and each **ring** is a habit:
 green means done, red means missed. Next to the wheel there is a free-text
-**Observations** box and five **Key goals** (✓ / ✗ / —).
+**Observations** box and the month's **Key goals** (✓ / ✗ / —, up to 20).
 
-- **Today**: one big button per habit, tap to cycle — → ✓ → ✗.
+![Month screen: the habit wheel, observations and key goals](docs/img/mes.png)
+
+<p>
+  <img src="docs/img/hoje.png" alt="Today screen: the day's habits as a checklist" width="32%">
+  <img src="docs/img/historico.png" alt="History screen: completion per month and per habit" width="32%">
+  <img src="docs/img/export.png" alt="The month exported as an image" width="32%">
+</p>
+
+The interface is in Brazilian Portuguese.
+
+## Features
+
+- **Today**: the day's habits as a checklist with a progress bar and streaks; tap a row to cycle — → ✓ → ✗.
+- **The day closes itself**: a habit left unmarked becomes ✗ when the day ends, in the device's time zone (applied at midnight or the next time the app opens). Past days can still be corrected. A habit only counts from the day it was created.
 - **Share image**: Ajustes → "Imagem para redes sociais": 6 templates (Quadro, Noite, Vibrante, Editorial, Pastel, Terminal) plus 3 over your own photo (Treino, Roda, Adesivo — the photo stays on the device), feed 4:5 / stories 9:16 / square, custom colors, title, handle and visible blocks, with live preview.
 - **Week**: the same wheel for one week (7 slices, Monday to Sunday), switched with **Mês | Semana**; weekly summary per habit.
 - **Month**: the wheel (day 1 at 12 o'clock, 270° clockwise, up to 8 habits), observations, key goals and a motto. Export the board as a 1080×1350 PNG (share sheet on phones).
@@ -61,6 +77,16 @@ Notes:
   resets connections through Docker's bridge. PostgreSQL and the production preview
   listen on 127.0.0.1 only. Ports are set in `.env`.
 - Installing the PWA needs HTTPS (or localhost).
+
+## Contributing
+
+`main` is protected: every change goes through a pull request ([GitHub Flow](AGENTS.md), in Portuguese).
+
+1. Branch off `main` (`feat/`, `fix/`, `docs/`, `refactor/` or `chore/`).
+2. Commit. A [Husky](https://typicode.github.io/husky/) hook runs every test and the linter in Docker and cancels the commit if anything fails.
+3. Open a pull request. GitHub Actions runs **Lint** and **Testes** again, with a throwaway PostgreSQL; both must pass.
+
+Changes are listed in [CHANGELOG.md](CHANGELOG.md) (in Portuguese).
 
 ## Documentation
 
