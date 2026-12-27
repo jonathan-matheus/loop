@@ -35,7 +35,7 @@ First time:
 
 ```bash
 cp .env.example .env    # then set POSTGRES_PASSWORD (e.g. openssl rand -hex 24)
-docker compose run --rm dev npm install
+docker compose run --rm dev npm install                    # also turns on the pre-commit hook (tests + lint)
 docker compose up -d dev                                       # database + dev server; migrations run on start
 docker compose exec dev npm run user:set -- you@example.com    # create your user (asks for the password)
 ```
@@ -85,3 +85,7 @@ docs/         MkDocs documentation (mkdocs.yml at the root)
 ```
 
 Inspired by a paper habit board shown in an Instagram reel.
+
+## License
+
+[MIT](LICENSE)

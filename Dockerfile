@@ -4,6 +4,8 @@
 FROM node:22-alpine AS dev
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
+# husky needs git to register the hooks (npm install → "prepare")
+RUN apk add --no-cache git
 # the node_modules volume inherits this owner (uid 1000)
 RUN mkdir -p /app/node_modules && chown node:node /app/node_modules
 USER node

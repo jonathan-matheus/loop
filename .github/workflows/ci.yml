@@ -1,0 +1,62 @@
+# Runs on every pull request (when it is opened and on each new push to it):
+# the linter and all the tests, in parallel.
+name: CI
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+# a new push to the same PR cancels the run that is now out of date
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  HUSKY: 0 # no git hooks here
+  NEXT_TELEMETRY_DISABLED: 1
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22 # same as the Dockerfile
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+
+  test:
+    name: Testes
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      # Same version as compose.yaml. Without DATABASE_URL the database tests would be skipped.
+      postgres:
+        image: postgres:18.7-bookworm
+        env:
+          POSTGRES_USER: loop
+          POSTGRES_DB: loop
+          POSTGRES_PASSWORD: ci # throwaway database, only exists during the run
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U loop"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgres://loop:ci@127.0.0.1:5432/loop
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm test

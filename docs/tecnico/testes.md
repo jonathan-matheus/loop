@@ -9,6 +9,20 @@ docker compose run --rm dev npm test
 Rodam no container, e os de banco usam o PostgreSQL de verdade do `compose.yaml` (com um usuário descartável,
 apagado no fim). Sem `DATABASE_URL`, os testes de banco são pulados.
 
+### Antes de cada commit
+
+O [Husky](https://typicode.github.io/husky/) roda `.husky/pre-commit`: todos os testes e o linter, ao mesmo tempo, no
+container. Se um dos dois falhar, o commit é cancelado e a saída do erro aparece no terminal. O Docker precisa estar
+rodando; o hook sobe o banco se ele estiver parado.
+
+O hook é ativado pelo `npm install` (script `prepare`), que grava `core.hooksPath` no `.git/config`. Ele testa os
+arquivos como estão na pasta, inclusive mudanças que ficaram fora do `git add`.
+
+### Em cada pull request
+
+O GitHub Actions (`.github/workflows/ci.yml`) roda o linter e todos os testes, em paralelo, quando um PR é aberto e a
+cada novo push nele. Os testes de banco usam um PostgreSQL descartável, da mesma versão do `compose.yaml`.
+
 | Arquivo | O que cobre |
 |---|---|
 | `lib/model.test.ts` | ciclo `— → ✓ → ✗ → —`; `addHabit` usa o id da ação e ignora id repetido; só o mês alterado ganha objeto novo; mês novo herda a lista |

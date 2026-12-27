@@ -1,0 +1,32 @@
+# Runs before every commit: all the tests and the linter, in the dev container.
+# If either one fails, the commit is cancelled.
+
+if ! docker info >/dev/null 2>&1; then
+  echo "pre-commit: o Docker não está rodando, então não dá para testar. Commit cancelado."
+  exit 1
+fi
+
+# the repo tests use the real PostgreSQL; a database already running is left as it is
+if ! docker compose up -d --wait --no-recreate db >/dev/null 2>&1; then
+  echo "pre-commit: o banco dos testes não subiu (veja: docker compose logs db). Commit cancelado."
+  exit 1
+fi
+
+logs=$(mktemp -d)
+trap 'rm -rf "$logs"' EXIT
+
+echo "pre-commit: rodando os testes e o linter…"
+docker compose run --rm --no-deps -T dev npm run -s test >"$logs/test" 2>&1 </dev/null &
+test_pid=$!
+docker compose run --rm --no-deps -T dev npm run -s lint >"$logs/lint" 2>&1 </dev/null &
+lint_pid=$!
+
+failed=0
+wait "$test_pid" || { failed=1; echo "✗ testes"; cat "$logs/test"; }
+wait "$lint_pid" || { failed=1; echo "✗ linter"; cat "$logs/lint"; }
+
+if [ "$failed" -ne 0 ]; then
+  echo "pre-commit: algo não passou. Commit cancelado."
+  exit 1
+fi
+echo "✓ testes e linter passaram"

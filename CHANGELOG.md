@@ -10,6 +10,13 @@ Versões no formato **MAJOR.MINOR.PATCH** ([SemVer](https://semver.org/lang/pt-B
 Cada versão é um commit na `main` com a tag `vX.Y.Z` (`git tag -a`), a versão no `package.json` e a imagem
 `loop:X.Y.Z` enviada para a VPS (`deploy/enviar.sh`).
 
+## [Não lançado]
+
+### Desenvolvimento
+- **Husky:** antes de cada commit rodam todos os testes e o linter; se algo falhar, o commit é cancelado.
+- **Licença MIT.**
+- **CI:** cada pull request roda o linter e os testes no GitHub Actions (`.github/workflows/ci.yml`).
+
 ## [0.9.0] - 2026-12-27
 
 ### Alterado
