@@ -43,3 +43,6 @@ next-env.d.ts
 
 # documentation build (mkdocs)
 /site/
+
+# plano de trabalho em andamento (ver AGENTS.md)
+/PLANO.md

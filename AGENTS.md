@@ -8,6 +8,20 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
+## Planejamento: PLANO.md
+
+Funcionalidade nova com muitas etapas (mais de um PR) começa por um plano, antes de qualquer código:
+
+1. Leia o que for preciso e crie o `PLANO.md` na raiz, com a **lista de PRs em ordem**. Em cada PR: a branch, o que será
+   feito e como conferir. O arquivo fica no `.gitignore`: é só de trabalho, não vai para o repositório.
+2. **PRs curtos:** um assunto por PR, e cada um deixa a `main` funcionando sozinho. Se um PR crescer, divida-o no plano.
+3. Tire as dúvidas e espere o "sim" do usuário antes de começar.
+4. Faça um PR por vez, na ordem. Depois de cada merge, marque o item (`- [x]`) com o número do PR. Se algo mudar no
+   caminho, atualize o plano e avise.
+5. Já existe um `PLANO.md`? Continue dele. Se for de outro trabalho ainda não terminado, pergunte antes de substituir.
+
+Mudança pequena, que cabe em um PR, não precisa de plano.
+
 ## Testes
 
 - Rode com `docker compose run --rm dev npm test`. Detalhes em `docs/tecnico/testes.md`.
