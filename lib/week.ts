@@ -1,5 +1,5 @@
 import { splitIsoDate } from "./dates";
-import { resolveMonth } from "./model";
+import { isExpected, resolveMonth } from "./model";
 import type { AppData, Mark } from "./types";
 
 /**
@@ -64,7 +64,7 @@ export type WeekCell = {
   key: string; // month key of this day
   day: number;
   mark: Mark | undefined;
-  /** The habit is in that month's list (otherwise the cell is blank). */
+  /** The habit is in that month's list and already existed on this day (otherwise the cell is blank). */
   available: boolean;
   future: boolean;
 };
@@ -98,12 +98,14 @@ export function weekView(data: AppData, start: string, todayIso: string): WeekVi
     const cells = isos.map((iso): WeekCell => {
       const { key, day } = splitIsoDate(iso);
       const month = monthOf.get(key)!;
+      const habit = month.habits.find((h) => h.id === id);
+      const mark = month.marks[id]?.[day];
       return {
         iso,
         key,
         day,
-        mark: month.marks[id]?.[day],
-        available: month.habits.some((h) => h.id === id),
+        mark,
+        available: habit !== undefined && isExpected(habit, iso, mark),
         future: iso > todayIso,
       };
     });

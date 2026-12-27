@@ -29,7 +29,7 @@ describe.skipIf(!hasDb)("repo (PostgreSQL)", () => {
     const db = getDb();
     const actions: Action[] = [
       { type: "addHabit", key: "2026-11", habitId: "duo", name: "Duolingo" },
-      { type: "addHabit", key: "2026-11", habitId: "ori", name: "Origamid" },
+      { type: "addHabit", key: "2026-11", habitId: "ori", name: "Origamid", since: "2026-11-01" },
       { type: "cycleMark", key: "2026-11", habitId: "duo", day: 1 },
       { type: "cycleMark", key: "2026-11", habitId: "ori", day: 1 },
       { type: "cycleMark", key: "2026-11", habitId: "ori", day: 1 },
@@ -45,6 +45,7 @@ describe.skipIf(!hasDb)("repo (PostgreSQL)", () => {
       { type: "moveHabit", key: "2026-11", habitId: "ori", delta: -1 },
       { type: "cycleMark", key: "2026-12", habitId: "duo", day: 13 }, // dezembro herda a lista
       { type: "removeHabit", key: "2026-12", habitId: "ori" },
+      { type: "closeDays", today: "2026-12-15" }, // dias 1 a 12 e 14 viram ✗
       { type: "setMotto", motto: "Sem atalhos." },
     ];
     let expected = await loadAppData(db, userId);
@@ -55,7 +56,10 @@ describe.skipIf(!hasDb)("repo (PostgreSQL)", () => {
     const stored = await loadAppData(db, userId);
     expect(stored).toEqual(expected);
     expect(stored.months["2026-11"].habits.map((h) => h.id)).toEqual(["ori", "duo"]);
-    expect(stored.months["2026-11"].marks).toEqual({ duo: { 1: "done" }, ori: { 1: "fail" } });
+    expect(stored.months["2026-11"].marks.duo).toMatchObject({ 1: "done", 2: "fail", 30: "fail" });
+    expect(stored.months["2026-11"].habits[0].since).toBe("2026-11-01");
+    expect(stored.months["2026-12"].marks.duo).toMatchObject({ 12: "fail", 13: "done", 14: "fail" });
+    expect(stored.months["2026-12"].marks.duo[15]).toBeUndefined();
     expect(stored.months["2026-12"].habits).toEqual([{ id: "duo", name: "Duolingo" }]);
     expect(stored.motto).toBe("Sem atalhos.");
     expect(stored.imageStyle).toMatchObject({ template: "vibrante", format: "story", handle: "@eu" });

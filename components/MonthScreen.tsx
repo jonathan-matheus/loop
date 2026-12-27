@@ -66,8 +66,10 @@ export default function MonthScreen() {
 
   // Mouse: click a cell to toggle it. Touch: cells can be small, open the day sheet.
   const onCell = (habitId: string, s: WheelSlice) => {
-    if (window.matchMedia("(pointer: fine)").matches) dispatch({ type: "cycleMark", key: s.key, habitId, day: s.day });
-    else setSheet(s);
+    if (!window.matchMedia("(pointer: fine)").matches) return setSheet(s);
+    if (s.isToday) return dispatch({ type: "cycleMark", key: s.key, habitId, day: s.day });
+    // a day that is over is never blank: only ✓ ↔ ✗
+    dispatch({ type: "setMark", key: s.key, habitId, day: s.day, mark: s.marks[habitId] === "done" ? "fail" : "done" });
   };
 
   async function share() {
@@ -138,7 +140,7 @@ export default function MonthScreen() {
       </div>
 
       {sheet && sheetMonth && sheetMonth.habits.length > 0 && (
-        <DaySheet monthKey={sheet.key} month={sheetMonth} day={sheet.day} title={weekdayLabel(sheet.iso)} onClose={closeSheet} />
+        <DaySheet monthKey={sheet.key} month={sheetMonth} day={sheet.day} isToday={sheet.isToday} title={weekdayLabel(sheet.iso)} onClose={closeSheet} />
       )}
     </main>
   );

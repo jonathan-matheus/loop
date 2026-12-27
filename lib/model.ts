@@ -1,5 +1,6 @@
+import { addMonths, daysInMonth, isoDate, splitIsoDate } from "./dates";
 import type { ImageStyle } from "./imageStyle";
-import { MAX_GOALS, MAX_HABITS, type AppData, type GoalStatus, type Mark, type MonthData } from "./types";
+import { MAX_GOALS, MAX_HABITS, type AppData, type GoalStatus, type Habit, type Mark, type MonthData } from "./types";
 
 export const DEFAULT_MOTTO =
   "A disciplina não se importa como você se sente. A disciplina é fazer o que precisa ser feito, mesmo quando você não sente vontade de fazê-lo.";
@@ -33,6 +34,48 @@ export function resolveMonth(data: AppData, key: string): MonthData {
   };
 }
 
+/** Does this day count for the habit? Not before it was created, unless it was marked by hand. */
+export function isExpected(habit: Habit, iso: string, mark: Mark | undefined): boolean {
+  return mark !== undefined || !habit.since || iso >= habit.since;
+}
+
+/** After a longer absence (or an old backup) the months nobody used stay out of the history. */
+const MAX_UNUSED_MONTHS = 12;
+
+/**
+ * Closes the days that are over: every expected day before `today` still without
+ * a mark becomes ✗. Covers the months already used and the ones that went by
+ * since the last of them. Returns the same object when there is nothing to close.
+ */
+export function closeDays(data: AppData, today: string): AppData {
+  const { key: todayKey, day: todayDay } = splitIsoDate(today);
+  const keys = Object.keys(data.months).filter((k) => k <= todayKey).sort();
+  if (!keys.length) return data;
+
+  const unused: string[] = [];
+  for (let k = addMonths(keys[keys.length - 1], 1); k <= todayKey && unused.length <= MAX_UNUSED_MONTHS; k = addMonths(k, 1)) unused.push(k);
+  if (unused.length <= MAX_UNUSED_MONTHS) keys.push(...unused);
+
+  let result = data;
+  for (const key of keys) {
+    const month = resolveMonth(result, key);
+    const last = key === todayKey ? todayDay - 1 : daysInMonth(key);
+    const marks = { ...month.marks };
+    let changed = false;
+    for (const habit of month.habits) {
+      const byDay = { ...marks[habit.id] };
+      for (let day = 1; day <= last; day++) {
+        if (byDay[day] || !isExpected(habit, isoDate(key, day), undefined)) continue;
+        byDay[day] = "fail";
+        changed = true;
+      }
+      marks[habit.id] = byDay;
+    }
+    if (changed) result = { ...result, months: { ...result.months, [key]: { ...month, marks } } };
+  }
+  return result;
+}
+
 /** New habit id. The browser creates it, so the server and the screen agree on it. */
 export function newId(): string {
   // crypto.randomUUID only exists on HTTPS/localhost, so keep a simple fallback.
@@ -48,10 +91,11 @@ export type Action =
   | { type: "cycleGoal"; key: string; index: number }
   | { type: "addGoal"; key: string }
   | { type: "removeGoal"; key: string; index: number }
-  | { type: "addHabit"; key: string; habitId: string; name: string }
+  | { type: "addHabit"; key: string; habitId: string; name: string; since?: string }
   | { type: "renameHabit"; key: string; habitId: string; name: string }
   | { type: "moveHabit"; key: string; habitId: string; delta: -1 | 1 }
   | { type: "removeHabit"; key: string; habitId: string }
+  | { type: "closeDays"; today: string }
   | { type: "setMotto"; motto: string }
   | { type: "setImageStyle"; style: ImageStyle }
   | { type: "replaceAll"; data: AppData };
@@ -110,7 +154,7 @@ export function reducer(data: AppData, action: Action): AppData {
       return withMonth(data, action.key, (m) =>
         m.habits.length >= MAX_HABITS || m.habits.some((h) => h.id === action.habitId)
           ? m
-          : { ...m, habits: [...m.habits, { id: action.habitId, name }] },
+          : { ...m, habits: [...m.habits, { id: action.habitId, name, ...(action.since && { since: action.since }) }] },
       );
     }
 
@@ -136,6 +180,9 @@ export function reducer(data: AppData, action: Action): AppData {
         delete marks[action.habitId];
         return { ...m, habits: m.habits.filter((h) => h.id !== action.habitId), marks };
       });
+
+    case "closeDays":
+      return closeDays(data, action.today);
 
     case "setMotto":
       return { ...data, motto: action.motto };

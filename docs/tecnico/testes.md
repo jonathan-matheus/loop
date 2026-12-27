@@ -32,6 +32,7 @@ cada novo push nele. Os testes de banco usam um PostgreSQL descartável, da mesm
 | `lib/wheel.test.ts` | roda do mês (31 fatias, futuro bloqueado, hoje); roda da semana (SEG…DOM, texto do meio); semana entre dois meses grava em cada mês e apaga o hábito que não existia; virada do ano |
 | `lib/imageStyle.test.ts` | estilo salvo quebrado volta ao padrão; contraste WCAG de cada modelo; layout de cada formato dentro da imagem, em ordem e sem sobrepor; 250 px livres nos Stories; painel baixo devolve espaço à roda; foto cobre a imagem em qualquer proporção, posição e zoom; ajustes da foto inválidos voltam ao padrão |
 | `lib/exportImage.test.ts` | nome do arquivo do mês e da semana, inclusive a semana 53 de 2026 e a semana 1 de 2027 |
+| `lib/closeDays.test.ts` | dia vazio vira ✗, sem mexer em hoje nem no que foi marcado; hábito novo; virada do mês; repetir não muda; ausência longa; dias antes da criação fora da % |
 | `lib/dates.test.ts` | dias do mês com fevereiro bissexto; meses atravessando o ano; dias já passados; rótulos em português |
 | `lib/stats.test.ts` | sequência: hoje vazio não quebra, ✗ zera, atravessa o mês; ✗ e vazio contam igual; futuro e mês sem hábitos dão 0 |
 | `lib/geometry.test.ts` | fatias cobrem 270° a partir do alto; hábito 1 no anel de fora; nomes no quarto livre |
@@ -41,7 +42,7 @@ cada novo push nele. Os testes de banco usam um PostgreSQL descartável, da mesm
 
 ## Verificado na mão (versão com banco, dez/2026)
 
-- [x] `npm test` (90 testes desde a revisão de 27/12/2026), `npm run lint`, `tsc --noEmit` sem erros
+- [x] `npm test` (o total atual aparece no fim da saída), `npm run lint`, `tsc --noEmit` sem erros
 - [x] `npm audit --omit=dev`: 0 vulnerabilidades
 - [x] Sem cookie, `/` redireciona para `/login`; logado, `/login` redireciona para `/`
 - [x] API: `401` sem sessão; `403` com `Origin` de outro site; `400` para dia 32, backup com nome de hábito que não é texto e corpo de 2 MB

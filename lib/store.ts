@@ -73,6 +73,7 @@ async function load() {
     current = (await res.json()) as AppData;
     writeCache(current);
     setSync({ status: "ready" });
+    closePastDays();
   } catch {
     const cached = readCache();
     if (cached && !current) current = cached;
@@ -80,11 +81,34 @@ async function load() {
   }
 }
 
+/* ---------- closing the days that are over (unmarked → ✗) ---------- */
+
+let closeRefusedOn: string | null = null; // the server said no today: do not insist in a loop
+
+/** Runs after every load, so it always starts from what the server has. */
+function closePastDays() {
+  const today = isoToday();
+  if (!current || closeRefusedOn === today) return;
+  const action: Action = { type: "closeDays", today };
+  if (reducer(current, action) !== current) dispatch(action);
+}
+
+/** App left open past midnight: load again, which closes the day. */
+function watchMidnight() {
+  let day = isoToday();
+  window.setInterval(() => {
+    if (isoToday() === day || sync.status !== "ready" || queue.length) return;
+    day = isoToday();
+    void load();
+  }, 30_000);
+}
+
 function start() {
   // The login page has no data to load (and a 401 there would reload it forever).
   if (started || typeof window === "undefined" || window.location.pathname === "/login") return;
   started = true;
   void load();
+  watchMidnight();
   window.addEventListener("online", () => void load());
   window.addEventListener("offline", () => setSync({ status: "offline" }));
   // Leaving the page: send any pending typing right away.
@@ -126,6 +150,7 @@ async function drain() {
       const message = res
         ? ((await res.json().catch(() => null)) as { error?: string } | null)?.error ?? "Erro ao salvar."
         : "Sem conexão: a última alteração não foi salva.";
+      if (action.type === "closeDays" && res) closeRefusedOn = isoToday();
       queue.length = 0;
       typing.clear();
       sending = false;

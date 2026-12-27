@@ -9,6 +9,8 @@ export type GoalStatus = Mark | "none";
 export type Habit = {
   id: string;
   name: string;
+  /** Day the habit was created ("YYYY-MM-DD"): earlier days are not expected. Absent = since always. */
+  since?: string;
 };
 
 export type KeyGoal = {

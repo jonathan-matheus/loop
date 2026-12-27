@@ -12,6 +12,15 @@ Cada versão entra na `main` por pull request e, depois do merge, ganha a tag `v
 
 ## [Não lançado]
 
+### Adicionado
+- **O dia fecha sozinho:** hábito que não foi marcado até o fim do dia vira ✗. Vale também para os dias vazios que já
+  passaram nos meses usados. O ✗ automático pode ser corrigido para ✓ na tela Mês.
+- **Data de criação do hábito:** os dias antes dela ficam apagados na roda e não entram na porcentagem. Hábitos que já
+  existiam contam desde o começo do mês.
+
+### Banco
+- Migração `0003_fechar_dias`: coluna `habits.since` (date, opcional). Também entra no backup; backups antigos continuam valendo.
+
 ### Desenvolvimento
 - **Husky:** antes de cada commit rodam todos os testes e o linter; se algo falhar, o commit é cancelado.
 - **Testes:** de 57 para 90, agora também com login, sessões, rotas da API, sequências, datas e geometria. No CI, faltar o

@@ -22,6 +22,13 @@
       "when": 1797278231065,
       "tag": "0002_estilo_da_imagem",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798344297077,
+      "tag": "0003_fechar_dias",
+      "breakpoints": true
     }
   ]
 }

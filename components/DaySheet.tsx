@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect } from "react";
+import { isoDate } from "@/lib/dates";
+import { isExpected } from "@/lib/model";
 import { dispatch } from "@/lib/store";
-import type { MonthData } from "@/lib/types";
+import type { Habit, Mark, MonthData } from "@/lib/types";
 import MarkToggle from "./MarkToggle";
 
 /** Bottom sheet to mark every habit of one day (the wheel cells are small on a phone). */
@@ -10,12 +12,14 @@ export default function DaySheet({
   monthKey,
   month,
   day,
+  isToday,
   title,
   onClose,
 }: {
   monthKey: string;
   month: MonthData;
   day: number;
+  isToday: boolean;
   title: string;
   onClose: () => void;
 }) {
@@ -24,6 +28,10 @@ export default function DaySheet({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
+
+  // Unselecting a mark on a day that is over means ✗: past days are never blank.
+  const markToSave = (habit: Habit, mark: Mark | null) =>
+    mark ?? (!isToday && isExpected(habit, isoDate(monthKey, day), undefined) ? "fail" : null);
 
   return (
     <div className="fixed inset-0 z-30 flex items-end justify-center bg-black/40 sm:items-center" onClick={onClose}>
@@ -50,7 +58,7 @@ export default function DaySheet({
               <MarkToggle
                 label={h.name}
                 value={month.marks[h.id]?.[day]}
-                onChange={(mark) => dispatch({ type: "setMark", key: monthKey, habitId: h.id, day, mark })}
+                onChange={(mark) => dispatch({ type: "setMark", key: monthKey, habitId: h.id, day, mark: markToSave(h, mark) })}
               />
             </li>
           ))}

@@ -1,5 +1,5 @@
-import { daysInMonth, elapsedDays, monthName, parseMonthKey, splitIsoDate } from "./dates";
-import { resolveMonth } from "./model";
+import { daysInMonth, elapsedDays, isoDate, monthName, parseMonthKey, splitIsoDate } from "./dates";
+import { isExpected, resolveMonth } from "./model";
 import type { AppData, Mark } from "./types";
 import { isoWeekNumber, weekView } from "./week";
 
@@ -19,7 +19,7 @@ export type WheelSlice = {
   sublabel?: string;
   locked: boolean; // future day
   isToday: boolean;
-  /** habitId → mark; habits missing here did not exist in that month (blank cell). */
+  /** habitId → mark; habits missing here did not exist on that day (blank cell). */
   marks: Record<string, Mark | undefined>;
 };
 
@@ -30,8 +30,6 @@ export type WheelModel = {
   ariaLabel: string;
 };
 
-const pad = (n: number) => String(n).padStart(2, "0");
-
 export function monthWheel(data: AppData, key: string, todayIso: string): WheelModel {
   const month = resolveMonth(data, key);
   const elapsed = elapsedDays(key, todayIso);
@@ -39,11 +37,15 @@ export function monthWheel(data: AppData, key: string, todayIso: string): WheelM
   const slices = Array.from({ length: daysInMonth(key) }, (_, i): WheelSlice => {
     const day = i + 1;
     const marks: WheelSlice["marks"] = {};
-    for (const h of month.habits) marks[h.id] = month.marks[h.id]?.[day];
+    const iso = isoDate(key, day);
+    for (const h of month.habits) {
+      const mark = month.marks[h.id]?.[day];
+      if (isExpected(h, iso, mark)) marks[h.id] = mark;
+    }
     return {
       key,
       day,
-      iso: `${key}-${pad(day)}`,
+      iso,
       label: String(day),
       locked: day > elapsed,
       isToday: key === today.key && day === today.day,

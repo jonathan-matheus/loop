@@ -13,6 +13,10 @@ export async function POST(request: Request) {
     if (!body) return jsonError(400, "Corpo da requisição inválido.");
     const parsed = parseAction(body.action);
     if (!parsed.ok) return jsonError(400, parsed.error);
+    // a device with the wrong date must not close days that are not over (UTC+14 is the first time zone to change day)
+    if (parsed.action.type === "closeDays" && parsed.action.today > new Date(Date.now() + 14 * 3_600_000).toISOString().slice(0, 10)) {
+      return jsonError(400, "A data deste aparelho está adiantada. Confira o relógio.");
+    }
     await applyAction(db, userId, parsed.action);
     return Response.json({ ok: true });
   });
