@@ -7,8 +7,8 @@ Versões no formato **MAJOR.MINOR.PATCH** ([SemVer](https://semver.org/lang/pt-B
 - **MINOR**: funcionalidade nova, compatível com o que existia.
 - **PATCH**: correção de bug, sem funcionalidade nova.
 
-Cada versão é um commit na `main` com a tag `vX.Y.Z` (`git tag -a`), a versão no `package.json` e a imagem
-`loop:X.Y.Z` enviada para a VPS (`deploy/enviar.sh`).
+Cada versão entra na `main` por pull request e, depois do merge, ganha a tag `vX.Y.Z` (`git tag -a`), com a versão no
+`package.json` e a imagem `loop:X.Y.Z` enviada para a VPS (`deploy/enviar.sh`).
 
 ## [Não lançado]
 
