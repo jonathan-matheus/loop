@@ -12,6 +12,10 @@ Cada versão entra na `main` por pull request e, depois do merge, ganha a tag `v
 
 ## [Não lançado]
 
+### Segurança
+- **Requisição grande demais é recusada sem ser lida até o fim:** a API, inclusive o login, para no limite de bytes. Antes, o
+  corpo inteiro ia para a memória antes da checagem.
+
 ### Desenvolvimento
 - **Deploy sem dados do servidor no repositório:** apelido do SSH, pasta, porta e horário do backup saem do `.env`. Quem já
   tem o Loop na VPS precisa acrescentar `LOOP_PORTA` e `LOOP_BACKUPS` ao `.env` de lá; o `deploy/enviar.sh` avisa se faltar.

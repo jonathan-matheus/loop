@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { clearLoginFailures, loginBlockedFor, recordLoginFailure, startSession, verifyLogin } from "@/lib/server/auth";
 import { getDb } from "@/lib/server/db";
-import { clientIp, isSameOrigin, jsonError, readJson } from "@/lib/server/http";
+import { clientIp, isSameOrigin, jsonError, readJson, readText } from "@/lib/server/http";
 
 const bodySchema = z.object({
   email: z.string().trim().min(3).max(254),
@@ -23,8 +23,8 @@ export async function POST(request: Request) {
 
   let raw: unknown;
   if (isForm) {
-    const text = await request.text();
-    raw = text.length > 4_096 ? undefined : Object.fromEntries(new URLSearchParams(text));
+    const text = await readText(request, 4_096);
+    raw = text === undefined ? undefined : Object.fromEntries(new URLSearchParams(text));
   } else {
     raw = await readJson(request, 4_096);
   }

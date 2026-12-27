@@ -101,6 +101,14 @@ describe.skipIf(!process.env.DATABASE_URL)("API (PostgreSQL)", () => {
     await enter();
   });
 
+  it("login com corpo grande demais é recusado, em JSON e em formulário", async () => {
+    const form = { "content-type": "application/x-www-form-urlencoded" };
+    expect((await login(post({ email: EMAIL, password: PASSWORD, extra: "x".repeat(5_000) }))).status).toBe(400);
+    const res = await login(post(`email=${EMAIL}&password=${PASSWORD}&extra=${"x".repeat(5_000)}`, form));
+    expect([res.status, res.headers.get("location")]).toEqual([303, "http://loop.test/login?erro=dados"]);
+    expect(jar.size).toBe(0);
+  });
+
   it("sem sessão, com cookie forjado ou com sessão vencida: 401, e o cookie sai", async () => {
     expect((await getData()).status).toBe(401);
     jar.set(SESSION_COOKIE, { value: "forjado" });
