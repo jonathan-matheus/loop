@@ -49,6 +49,9 @@ local do app.
 
 Os arquivos de referência estão em `deploy/` no repositório.
 
+Os dois containers têm limite de memória (512 MB no app, 384 MB no banco), de processos (200) e de logs (3 arquivos de
+10 MB), para um problema no Loop não derrubar os outros serviços da VPS.
+
 ### Primeira vez
 
 Antes, preencha no `.env` do PC: `LOOP_VPS` (o apelido do SSH), `LOOP_VPS_PASTA` (o caminho completo da pasta na VPS) e, se

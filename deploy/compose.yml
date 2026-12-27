@@ -7,6 +7,13 @@
 #
 # Acesso só por túnel SSH: a porta fica em 127.0.0.1 da VPS.
 
+# Logs com tamanho máximo: sem isso, o Docker os deixa crescer até encher o disco.
+x-logs: &logs
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   db:
     # Versão fixa, a mesma do PC (compose.yaml), para os backups servirem nos dois lados.
@@ -27,6 +34,11 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+    security_opt: ["no-new-privileges:true"]
+    # Limites: um problema no Loop não derruba os outros serviços da VPS.
+    mem_limit: 384m
+    pids_limit: 200
+    logging: *logs
 
   app:
     # Troque LOOP_VERSAO no .env a cada versão nova enviada do PC.
@@ -44,6 +56,10 @@ services:
     tmpfs: ["/tmp", "/app/.next/cache"]
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
+    # Folga para vários logins ao mesmo tempo (cada senha conferida usa 19 MB).
+    mem_limit: 512m
+    pids_limit: 200
+    logging: *logs
     depends_on:
       db:
         condition: service_healthy
